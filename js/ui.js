@@ -1,5 +1,5 @@
 // pieces shared by pages: stock logo, modal, mock member sign-in, tool cards
-import { $, esc, member } from './util.js';
+import { $, $$, esc, member } from './util.js';
 import { ic } from './icons.js';
 
 export function logo(s, size = 32) {
@@ -13,7 +13,7 @@ export const memberBadge = t => t.member ? `<span class="bdg bdg-m">${ic('lock',
 export function toolCard(t) {
   return `<a class="tool" href="${esc(t.href)}" data-tool="${esc(t.id)}">
     <span class="ic">${ic(t.icon, 22)}</span>
-    <span><h3>${esc(t.name)} <small>${esc(t.en)}</small></h3><p>${esc(t.desc)}</p>${memberBadge(t)}</span></a>`;
+    <span><h3>${esc(t.name)} <small>${esc(t.en)}</small>${t.tag ? `<span class="tg">${esc(t.tag)}</span>` : ''}</h3><p>${esc(t.desc)}</p>${memberBadge(t)}</span></a>`;
 }
 
 /* ---------- modal ---------- */
@@ -63,4 +63,29 @@ export function gateCard(title) {
     <p>เข้าสู่ระบบด้วยบัญชีสมาชิก Super Trader Republic เพื่อใช้งานเครื่องมือนี้</p>
     <ul><li>คัดกรองหุ้นและกราฟพร้อมแนวรับแนวต้าน</li><li>เครื่องคำนวณ TFEX, Block Trade และทองคำ</li><li>Ask AI ผู้ช่วยเทรด และวิดีโอสอนทั้งหมด</li></ul>
     <div class="btns"><button class="btn btn-g btn-l" data-login-open>เข้าสู่ระบบสมาชิก</button><a class="btn btn-l" href="#/join">สนใจสมัครเรียน</a></div></div>`;
+}
+
+/* ---------- page pieces ---------- */
+export const pageHead = ({ eyebrow, title, desc = '', right = '' }) =>
+  `<div class="page-h"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${right}</div>`;
+
+// sub-tabs; views: [key, label, icon, memberOnly]
+export function subnav(base, views, cur) {
+  const m = member.get();
+  return `<nav class="tabs" aria-label="หน้าย่อย">${views.map(([k, t, i, mo]) => `<a href="${base}${k ? '/' + k : ''}" class="${k === cur ? 'on' : ''}">${ic(i, 16)} ${esc(t)}${mo && !m ? ' ' + ic('lock', 13) : ''}</a>`).join('')}</nav>`;
+}
+export const seg = (id, items, cur) => `<div class="seg" id="${id}">${items.map(([k, t]) => `<button type="button" data-v="${esc(k)}" class="${k === cur ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+export function onSeg(root, id, fn) {
+  $('#' + id, root)?.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; $$('#' + id + ' button', root).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); });
+}
+export const demo = (t = 'ข้อมูลตัวอย่าง') => `<span class="bdg bdg-d">${esc(t)}</span>`;
+export const stars = n => `<span class="stars" aria-label="${n} ดาว">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+// red ↔ green scale for heatmaps (c in %, s = % that reaches full colour)
+export function heatColor(c, s = 2.5) {
+  const a = Math.min(1, Math.abs(c) / s);
+  return c >= 0 ? `rgb(${Math.round(24 + 6 * (1 - a))},${Math.round(84 + 80 * a)},${Math.round(72 + 38 * a)})` : `rgb(${Math.round(110 + 120 * a)},${Math.round(50 + 8 * (1 - a))},${Math.round(64 + 8 * (1 - a))})`;
+}
+// rows of a table can link to a hash
+export function rowLinks(root, sel = '[data-href]', opt = {}) {
+  root.addEventListener('click', e => { const r = e.target.closest(sel); if (r && !opt.preview && !e.target.closest('a,button,input,select')) location.hash = r.dataset.href; });
 }

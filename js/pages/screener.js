@@ -1,15 +1,26 @@
-// stock screener: market switch, presets, filters, sortable table
+// stock screener (a view of the stocks hub): market switch, 16 presets, filters, sortable table
 import { $, $$, esc, nf, pct, tone, hashQuery } from '../util.js';
 import { universe, stat, TH_AS_OF } from '../data.js';
 import { spark } from '../chart.js';
 import { logo } from '../ui.js';
+import { signals, rs3m } from '../signals.js';
 
 export const title = 'คัดกรองหุ้น';
 export const member = true;
 export const lockName = 'คัดกรองหุ้น';
 
-const PRESETS = [
+const G = s => signals(s.sym);
+export const PRESETS = [
   ['all', 'ทั้งหมด', () => true],
+  ['nearsup', 'ใกล้แนวรับ', s => G(s).nearSup],
+  ['breakout', 'Breakout 20 วัน', s => G(s).breakout],
+  ['reversal', 'Reversal กลับตัว', s => G(s).reversal],
+  ['volup', 'Volume Up', s => G(s).volRatio >= 1.5],
+  ['leader', 'Market Leader', s => s.mk === 'TH' ? rs3m(s.sym) > 5 && G(s).above50 : G(s).ret3m > 10 && G(s).above50],
+  ['squeeze', 'บีบตัวรอเลือกทาง', s => G(s).squeeze],
+  ['breakdown', 'หลุดแนวรับ', s => G(s).breakdown || (!G(s).above50 && G(s).ret1m < -5)],
+  ['pullback', 'ย่อในขาขึ้น', s => G(s).pullback],
+  ['gap', 'Gap Up + Volume', s => G(s).gapUp],
   ['div', 'ปันผลสูง ≥ 4%', s => s.dy >= 4],
   ['pe', 'P/E ต่ำ ≤ 12', s => s.pe > 0 && s.pe <= 12],
   ['high', 'ใกล้จุดสูงสุด 52 สัปดาห์', s => s.pos52 >= 0.85],
@@ -21,11 +32,9 @@ const st = { mk: 'TH', preset: 'all', sector: '', peMax: 100, dyMin: 0, q: '', s
 
 export function render(el, args, opt = {}) {
   const hq = hashQuery(); if (hq.preset && PRESETS.some(p => p[0] === hq.preset)) st.preset = hq.preset;
-  el.innerHTML = `<div class="wrap page">
-    <div class="page-h"><div><div class="eyebrow">Stock Screener</div><h1>คัดกรองหุ้น</h1>
-      <p>เลือกเงื่อนไขแล้วกดที่หุ้นเพื่อดูกราฟ แนวรับแนวต้าน และคำนวณขนาดไม้</p></div>
-      <div class="seg" id="mk"><button data-m="TH">หุ้นไทย</button><button data-m="US">หุ้นสหรัฐ</button></div></div>
+  el.innerHTML = `
     <section class="pnl" style="margin-bottom:16px">
+      <div class="pnl-h"><h2>สูตรสำเร็จ</h2><div class="seg" id="mk"><button data-m="TH">หุ้นไทย</button><button data-m="US">หุ้นสหรัฐ</button></div></div>
       <div class="chips" id="pre">${PRESETS.map(([k, t]) => `<button class="chip" data-p="${k}">${t}</button>`).join('')}</div>
       <div class="g4" style="margin-top:16px">
         <label class="fld"><span>ค้นหา</span><span class="in"><input id="q" type="search" placeholder="ชื่อหรือตัวย่อ" value="${esc(st.q)}"></span></label>
@@ -40,8 +49,7 @@ export function render(el, args, opt = {}) {
         <th data-sort="sym">หุ้น</th><th>กลุ่ม</th><th class="n" data-sort="last">ราคา</th><th class="n" data-sort="chg">%</th><th class="n" data-sort="pe">P/E</th><th class="n" data-sort="dy">ปันผล</th>
         <th data-sort="pos52">ช่วง 52 สัปดาห์</th><th data-sort="trend">แนวโน้ม</th><th class="n" data-sort="rsi">RSI</th><th>40 วัน</th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="src" id="src" style="margin-top:10px"></div>
-    </section>
-  </div>`;
+    </section>`;
 
   const sectors = () => [...new Set(universe().filter(s => s.mk === st.mk).map(s => s.sector))].sort((a, b) => a.localeCompare(b, 'th'));
   const sync = () => {

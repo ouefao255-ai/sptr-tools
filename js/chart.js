@@ -115,3 +115,36 @@ function tag(g, x, y, txt, bg, fg, w, font) {
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+
+/* ---------- SVG line chart for several series (returns markup; scales with its container width) ---------- */
+const PAL = ['#3d7dff', '#ffad1f', '#22c98f', '#ff5d6c', '#a78bfa', '#5ad1e6', '#f472b6', '#9aa8bf'];
+export const palette = i => PAL[i % PAL.length];
+export function lineSVG(series, { w = 760, h = 280, fmt = v => v.toFixed(0), xLabels = null, base = null, area = false, pct = false } = {}) {
+  const S = series.filter(s => s.vals && s.vals.length > 1); if (!S.length) return '';
+  const n = Math.max(...S.map(s => s.vals.length)), padL = 8, padR = 56, padT = 12, padB = xLabels ? 24 : 10;
+  let lo = Math.min(...S.flatMap(s => s.vals)), hi = Math.max(...S.flatMap(s => s.vals));
+  if (base != null) { lo = Math.min(lo, base); hi = Math.max(hi, base); }
+  const pd = (hi - lo) * 0.08 || 1; lo -= pd; hi += pd;
+  const X = i => padL + i / (n - 1) * (w - padL - padR), Y = v => padT + (hi - v) / (hi - lo) * (h - padT - padB);
+  const step = niceStep((hi - lo) / 5), ticks = []; for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+  let g = `<svg class="lc" viewBox="0 0 ${w} ${h}" role="img">`;
+  g += ticks.map(t => `<line x1="${padL}" x2="${w - padR}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="lc-grid"/><text x="${w - padR + 6}" y="${(Y(t) + 4).toFixed(1)}" class="lc-t">${fmt(t)}${pct ? '%' : ''}</text>`).join('');
+  if (base != null) g += `<line x1="${padL}" x2="${w - padR}" y1="${Y(base).toFixed(1)}" y2="${Y(base).toFixed(1)}" class="lc-base"/>`;
+  if (xLabels) xLabels.forEach(([i, t]) => { g += `<text x="${X(i).toFixed(1)}" y="${h - 6}" class="lc-t" text-anchor="middle">${t}</text>`; });
+  S.forEach((s, k) => {
+    const off = n - s.vals.length, col = s.color || palette(k);
+    const d = s.vals.map((v, i) => (i ? 'L' : 'M') + X(i + off).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+    if (area && k === 0) g += `<path d="${d}L${X(n - 1).toFixed(1)} ${h - padB}L${X(off).toFixed(1)} ${h - padB}Z" fill="${col}" opacity=".12"/>`;
+    g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="5 5"' : ''} stroke-linejoin="round"/>`;
+    const lv = s.vals[s.vals.length - 1];
+    g += `<circle cx="${X(n - 1).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="3.5" fill="${col}"/>`;
+  });
+  return g + '</svg>';
+}
+export const legend = series => `<div class="legend">${series.map((s, k) => `<span><i style="background:${s.color || palette(k)}"></i>${s.name}</span>`).join('')}</div>`;
+
+/* horizontal bars around zero (HTML) */
+export function hbars(items, { fmt = v => v.toFixed(2) + '%', max = null } = {}) {
+  const m = max || Math.max(...items.map(i => Math.abs(i.v)), 0.01);
+  return `<div class="hb">${items.map(i => `<div class="hb-r"${i.href ? ` data-href="${i.href}"` : ''}><span class="hb-l">${i.label}</span><span class="hb-t"><i class="${i.v >= 0 ? 'p' : 'n'}" style="width:${(Math.abs(i.v) / m * 50).toFixed(1)}%"></i></span><b class="${i.v > 0 ? 'up' : i.v < 0 ? 'dn' : ''}">${fmt(i.v)}</b></div>`).join('')}</div>`;
+}

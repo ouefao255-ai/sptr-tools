@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Supertrader Tools · เครื่องมือเทรดสำหรับสมาชิก</title>
-<meta name="description" content="รวมเครื่องมือเทรดของ Super Trader Republic: ภาพรวมตลาด ปฏิทินข่าว คัดกรองหุ้น เครื่องคำนวณ และ Ask AI">
+<title>Supertrader Tools · เครื่องมือลงทุนสำหรับสมาชิก</title>
+<meta name="description" content="รวมเครื่องมือลงทุนของ Super Trader Republic: สรุปตลาดโลก หุ้น DR DW Block Trade กองทุน วางแผนพอร์ต เครื่องคำนวณ และ Ask AI">
+<meta name="theme-color" content="#0a111e">
 <link rel="icon" href="assets/logo.png">
 <script>
-  // theme before first paint (no flash)
-  try { const t = localStorage.getItem('sptr-tools-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  // theme + reading mode before first paint (no flash)
+  try {
+    const t = localStorage.getItem('sptr-tools-theme'); if (t) document.documentElement.dataset.theme = t;
+    if (localStorage.getItem('sptr-tools-aa') === '1') document.documentElement.dataset.aa = '1';
+  } catch (e) {}
 </script>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
 <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
@@ -23,25 +28,33 @@
     </a>
     <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
     <div class="top-r">
-      <button class="ibtn" id="themeBtn" type="button" aria-label="สลับธีมสว่าง/มืด" title="สลับธีม"></button>
+      <div class="mode" id="mode" role="group" aria-label="รูปแบบหน้าจอ">
+        <button type="button" data-m="light" title="Classic: พื้นสว่าง">Classic</button>
+        <button type="button" data-m="dark" title="Modern: พื้นเข้ม">Modern</button>
+      </div>
+      <button class="ibtn" id="aaBtn" type="button" aria-pressed="false" title="โหมดอ่านง่าย (ตัวอักษรใหญ่ขึ้น)">Aa</button>
       <div id="who"></div>
       <button class="ibtn mnu" id="mnuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
   </div>
+  <div class="mega" id="mega" hidden></div>
 </header>
 <main id="main" tabindex="-1"></main>
 <a class="fab" href="#/ai" id="fab" aria-label="Ask AI ถามผู้ช่วยเทรด">
   <span class="fab-dot"></span><b>Ask AI</b>
 </a>
-<footer class="foot">
+<footer class="foot dk">
   <div class="foot-in">
-    <div>
+    <div class="foot-b">
       <img src="assets/logo.png" alt="" width="84" height="36">
-      <p>Supertrader Tools · เครื่องมือเทรดสำหรับสมาชิก Super Trader Republic</p>
+      <p class="foot-h">ศูนย์รวมเครื่องมือลงทุน<br><span class="en-sub">Super Trader Republic · Member Tools</span></p>
+      <hr class="glow-line">
+      <p>เครื่องมือชุดเดียวกับที่ใช้ในห้องเรียน สำหรับสมาชิกของสถาบัน</p>
     </div>
-    <p class="disc">ข้อมูลและเครื่องมือในเว็ปไซต์นี้จัดทำเพื่อการศึกษาและประกอบการวางแผนเท่านั้น ไม่ถือเป็นคำแนะนำหรือการชักชวนให้ซื้อขายหลักทรัพย์หรือสัญญาซื้อขายล่วงหน้า ผู้ใช้ควรตรวจสอบข้อมูลจากแหล่งทางการก่อนตัดสินใจลงทุน การลงทุนมีความเสี่ยง</p>
+    <nav class="foot-l" id="footLinks" aria-label="ลิงก์ท้ายเว็ป"></nav>
+    <p class="disc">ข้อมูลและเครื่องมือในเว็ปไซต์นี้จัดทำเพื่อการศึกษาและประกอบการวางแผนเท่านั้น ไม่ถือเป็นคำแนะนำหรือการชักชวนให้ซื้อขายหลักทรัพย์ สัญญาซื้อขายล่วงหน้า หรือหน่วยลงทุน ผู้ใช้ควรตรวจสอบข้อมูลจากแหล่งทางการก่อนตัดสินใจลงทุน การลงทุนมีความเสี่ยง ผู้ลงทุนควรศึกษาข้อมูลก่อนตัดสินใจลงทุน</p>
     <p class="mock">MOCKUP · ตัวเลขส่วนใหญ่เป็นข้อมูลตัวอย่าง (แต่ละหน้าบอกแหล่งข้อมูลไว้)</p>
   </div>
 </footer>

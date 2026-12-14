@@ -5,7 +5,7 @@ import { openLogin } from '../ui.js';
 import { bySym } from '../data.js';
 
 const TABS = [
-  ['size', 'Position Size หุ้น', 'scale', false], ['pl', 'กำไรขาดทุน + ค่าคอม', 'receipt', false],
+  ['size', 'Position Size หุ้น', 'scale', false], ['pl', 'กำไรขาดทุน + ค่าคอม', 'receipt', false], ['dca', 'DCA & ทบต้น', 'grow', false],
   ['tfex', 'TFEX / Block Trade', 'lever', true], ['gold', 'แปลงราคาทองคำ', 'gold', true],
 ];
 export const title = 'เครื่องคำนวณ';
@@ -17,6 +17,7 @@ const V = {
   pl: { buy: 40.5, sell: 43, qty: 2000, fee: 0.157 },
   tfex: { prod: 'S50', side: 'L', p: 860.4, sl: 852.4, tp: 878.4, cap: 500000, risk: 1, im: 9000, imp: 20, fx: 32.46 },
   gold: { spot: 4218.6, fx: 32.46, prem: 0, thai: 0 },
+  dca: { start: 100000, monthly: 5000, years: 15, r: 7, goal: 3000000, step: 0 },
 };
 // short contract notes (check tfex.co.th for the current specs and margins before real use)
 const PRODS = {
@@ -32,12 +33,12 @@ export function render(el, args, opt = {}) {
   if (tab === 'size') { const q = hashQuery(); if (q.p) Object.assign(V.size, { p: num(q.p), sl: num(q.sl) || V.size.sl, tp: num(q.tp) || '', sym: q.sym || '' }); }
   const m = mem.get();
   el.innerHTML = `<div class="wrap page">
-    <div class="page-h"><div><div class="eyebrow">Trade Calculators</div><h1>เครื่องคำนวณก่อนเทรด</h1>
-      <p>รู้ขนาดไม้ จุดตัดขาดทุน และกำไรที่คาดไว้ ก่อนส่งคำสั่งในแอปซื้อขาย</p></div></div>
+    <div class="page-h"><div><div class="eyebrow">Trade Planner</div><h1>เครื่องคำนวณก่อนเทรด</h1>
+      <p>รู้ขนาดไม้ จุดตัดขาดทุน และกำไรที่คาดไว้ ก่อนส่งคำสั่งในแอปซื้อขาย หรือวางแผนลงทุนสม่ำเสมอแบบ DCA</p></div></div>
     <nav class="tabs">${TABS.map(([k, t, i, mo]) => `<a href="#/calc/${k}" class="${k === tab ? 'on' : ''}">${ic(i, 16)} ${t}${mo && !m ? ' ' + ic('lock', 13) : ''}</a>`).join('')}</nav>
     <div id="body"></div>
   </div>`;
-  ({ size, pl, tfex, gold })[tab]($('#body', el));
+  ({ size, pl, dca, tfex, gold })[tab]($('#body', el));
 }
 
 /* ---------- form helpers ---------- */
@@ -192,4 +193,30 @@ function gold(box) {
         <div class="rr" style="grid-template-columns:repeat(4,1fr)">${[-50, -20, 20, 50].map(d => `<div>${d > 0 ? '+' : '−'}$${Math.abs(d)}<b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${nf0(Math.abs(d) * per1)} ฿</b>${nf0(Math.round((sp + pr + d) * fx * K / 50) * 50)}</div>`).join('')}</div></div>`;
   };
   bind(box, S, draw); draw();
+}
+
+/* ---------- DCA & compound growth ---------- */
+function dca(box) {
+  const S = V.dca;
+  box.innerHTML = `<div class="side">
+    <section class="pnl"><div class="pnl-h"><h2>แผนลงทุนสม่ำเสมอ</h2></div><div class="form">
+      ${field('start', 'เงินก้อนแรก', S.start, 'บาท')}${field('monthly', 'ลงทุนเพิ่มทุกเดือน', S.monthly, 'บาท')}
+      ${field('years', 'ระยะเวลา', S.years, 'ปี')}${field('r', 'ผลตอบแทนคาดหวัง', S.r, '% ต่อปี', 'หุ้นระยะยาว 6–8% · ตราสารหนี้ 2–3%')}
+      ${field('step', 'เพิ่มเงินลงทุนทุกปี', S.step, '% ต่อปี', 'เช่น ตามเงินเดือนที่ขึ้น')}${field('goal', 'เป้าหมาย', S.goal, 'บาท')}</div>
+      <div class="note tip" style="margin-top:14px">ผลตอบแทนจริงไม่คงที่ทุกปี ตัวเลขนี้ใช้ดูภาพรวมของพลังดอกเบี้ยทบต้น</div></section>
+    <div class="stack"><section class="pnl res" id="dres"></section></div></div>
+    <section class="pnl" style="margin-top:18px"><div class="pnl-h"><h2>มูลค่าพอร์ตรายปี</h2></div><div class="dca-bars" id="dbars"></div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:#3d7dff"></i>เงินที่ลงไป</span><span><i style="background:#ffad1f"></i>ผลตอบแทนทบต้น</span></div></section>`;
+  const draw = () => {
+    const start = n(S.start) || 0, mo = n(S.monthly) || 0, yrs = Math.min(60, Math.max(1, Math.round(n(S.years) || 1))), r = (n(S.r) || 0) / 100 / 12, stp = (n(S.step) || 0) / 100, goal = n(S.goal) || 0;
+    let v = start, paid = start, m = mo, hit = null; const rows = [];
+    for (let y = 1; y <= yrs; y++) { for (let k = 0; k < 12; k++) { v = v * (1 + r) + m; paid += m; } rows.push({ y, v, paid }); if (!hit && goal && v >= goal) hit = y; m *= 1 + stp; }
+    const last = rows.at(-1), mx = Math.max(...rows.map(x => x.v));
+    $('#dres', box).innerHTML = `<div class="res-big"><span>มูลค่าเมื่อครบ ${yrs} ปี</span><b>${nf0(last.v)} บาท</b><small>ลงเงินรวม ${nf0(last.paid)} · ผลตอบแทน ${nf0(last.v - last.paid)} บาท</small></div>
+      <div class="res-g"><div><span>เงินงอกเงย</span><b>${nf(last.v / last.paid, 2)} เท่า</b></div><div><span>สัดส่วนจากผลตอบแทน</span><b>${nf((1 - last.paid / last.v) * 100, 0)}%</b></div>
+        <div><span>ถึงเป้าหมายในปีที่</span><b>${hit ? hit : 'ยังไม่ถึง'}</b></div><div><span>${hit ? 'เป้าหมาย' : 'ต้องลงเพิ่ม/เดือน'}</span><b>${hit ? nf0(goal) : nf0(Math.max(0, (goal - last.v) * r / (Math.pow(1 + r, yrs * 12) - 1 || 1)))}</b></div></div>
+      ${hit ? `<div class="ok">ถึงเป้าหมาย ${nf0(goal)} บาท ในปีที่ ${hit}</div>` : goal ? `<div class="warn">ยังขาดอีก ${nf0(goal - last.v)} บาท เมื่อครบ ${yrs} ปี</div>` : ''}`;
+    $('#dbars', box).innerHTML = rows.map(x => `<div title="ปีที่ ${x.y}: ${nf0(x.v)} บาท"><i class="g" style="height:${((x.v - x.paid) / mx * 100).toFixed(1)}%"></i><i class="p" style="height:${(x.paid / mx * 100).toFixed(1)}%;border-radius:0"></i></div>`).join('');
+  };
+  draw(); bind(box, S, draw);
 }

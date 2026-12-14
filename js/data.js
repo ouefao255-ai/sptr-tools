@@ -5,41 +5,62 @@ import { sma, rsi } from './ta.js';
 
 export { TH_AS_OF };
 
-/* ---------- tools on the hub ---------- */
+/* ---------- tools on the hub (6 groups, every tool in the site) ---------- */
 export const CATS = [
-  { id: 'market', no: '01', name: 'ดูตลาด', sub: 'รู้ทิศทางก่อนเข้าเทรด', art: 'pulse' },
-  { id: 'stock', no: '02', name: 'หาหุ้น', sub: 'คัดตัวที่เข้าเงื่อนไข แล้วดูกราฟ', art: 'candle' },
-  { id: 'calc', no: '03', name: 'วางแผนเทรด', sub: 'รู้ขนาดไม้และจุดตัดขาดทุนก่อนกดซื้อ', art: 'scale' },
-  { id: 'learn', no: '04', name: 'เรียนรู้', sub: 'ถาม ทบทวน และดูย้อนหลัง', art: 'book' },
+  { id: 'market', no: '01', name: 'ตลาด & มหภาค', en: 'Markets & Macro', sub: 'สรุปตลาดโลก วงจรกลุ่ม มุมมองการลงทุน', art: 'pulse' },
+  { id: 'stock', no: '02', name: 'หุ้น', en: 'Stock Intelligence', sub: 'คัดหุ้น สัญญาณ ทดสอบอินดิเคเตอร์ ปันผล', art: 'candle' },
+  { id: 'deriv', no: '03', name: 'DR · DW · Block Trade', en: 'Derivatives & DR', sub: 'หุ้นต่างประเทศผ่าน DR, ค้นหา DW, SSF', art: 'lever' },
+  { id: 'wealth', no: '04', name: 'กองทุน & พอร์ต', en: 'Funds & Wealth', sub: 'คัดกองทุน X-Ray พอร์ต วางแผนเกษียณ', art: 'city' },
+  { id: 'calc', no: '05', name: 'วางแผนเทรด', en: 'Trade Planner', sub: 'ขนาดไม้ ค่าคอม TFEX ทองคำ', art: 'scale' },
+  { id: 'learn', no: '06', name: 'เรียนรู้ & สนุก', en: 'Learn & Play', sub: 'Ask AI คู่มือ วิดีโอ เกม และไพ่ประจำวัน', art: 'book' },
 ];
 
+const T = (id, cat, name, en, href, member, icon, desc, tag = '') => ({ id, cat, name, en, href, member, icon, desc, tag });
 export const TOOLS = [
-  { id: 'market', cat: 'market', name: 'ภาพรวมตลาด', en: 'Market Overview', href: '#/market', member: false, icon: 'pulse',
-    desc: 'ดัชนีสำคัญ กลุ่มอุตสาหกรรม และหุ้นที่เคลื่อนไหวแรง ในหน้าเดียว' },
-  { id: 'calendar', cat: 'market', name: 'ปฏิทินข่าวเศรษฐกิจ', en: 'Economic Calendar', href: '#/calendar', member: false, icon: 'cal',
-    desc: 'NFP, CPI, FOMC และข่าวที่ทำให้กราฟแกว่ง นับถอยหลังเป็นเวลาไทย' },
-  { id: 'screener', cat: 'stock', name: 'คัดกรองหุ้น', en: 'Stock Screener', href: '#/screener', member: true, icon: 'filter',
-    desc: 'กรองหุ้นไทยและหุ้นสหรัฐด้วย P/E ปันผล แนวโน้ม และ RSI' },
-  { id: 'chart', cat: 'stock', name: 'กราฟ + แนวรับแนวต้าน', en: 'Chart & Levels', href: '#/stock/PTT', member: true, icon: 'candle',
-    desc: 'กราฟแท่งเทียน เส้นค่าเฉลี่ย และแนวรับแนวต้านที่หาให้อัตโนมัติ' },
-  { id: 'dividend', cat: 'stock', name: 'หุ้นปันผล', en: 'Dividend Picks', href: '#/screener?preset=div', member: true, icon: 'coin',
-    desc: 'หุ้นที่ปันผลเกิน 4% ต่อปี เรียงตามอัตราปันผล' },
-  { id: 'size', cat: 'calc', name: 'Position Size หุ้น', en: 'Position Sizing', href: '#/calc/size', member: false, icon: 'scale',
-    desc: 'ซื้อได้กี่หุ้นถึงเสี่ยงไม่เกินที่ตั้งไว้ ปัดตามกระดาน 100 หุ้น' },
-  { id: 'pl', cat: 'calc', name: 'กำไรขาดทุน + ค่าคอม', en: 'P/L & Fees', href: '#/calc/pl', member: false, icon: 'receipt',
-    desc: 'กำไรสุทธิหลังค่าธรรมเนียมและ VAT พร้อมราคาขายที่เท่าทุน' },
-  { id: 'tfex', cat: 'calc', name: 'TFEX / Block Trade', en: 'Futures Calculator', href: '#/calc/tfex', member: true, icon: 'lever',
-    desc: 'S50, Single Stock Futures, ทองคำ, USD — จำนวนสัญญา มาร์จิ้น และเลเวอเรจ' },
-  { id: 'gold', cat: 'calc', name: 'แปลงราคาทองคำ', en: 'Gold Converter', href: '#/calc/gold', member: true, icon: 'gold',
-    desc: 'Spot (USD/oz) ↔ ทองคำแท่ง 96.5% ต่อบาททองคำ' },
-  { id: 'ai', cat: 'learn', name: 'Ask AI', en: 'ผู้ช่วยเทรด', href: '#/ai', member: true, icon: 'spark',
-    desc: 'ถามเรื่องเครื่องมือ ข่าวสัปดาห์นี้ และหลักการวางแผนเทรด' },
-  { id: 'guide', cat: 'learn', name: 'คู่มือการใช้งาน', en: 'User Guide', href: '#/learn', member: false, icon: 'book',
-    desc: 'วิธีใช้ทุกเครื่องมือทีละขั้น พร้อมวิธีอ่านผล' },
-  { id: 'videos', cat: 'learn', name: 'วิดีโอสอน', en: 'Video Lessons', href: '#/learn/videos', member: true, icon: 'play',
-    desc: 'คลิปสอนพื้นฐาน วิธีใช้เครื่องมือ และ Coaching ย้อนหลัง' },
-];
+  T('brief', 'market', 'ข่าวและสรุปตลาด', 'Market Brief', '#/market/brief', false, 'news', 'ตลาดโลกทุกภูมิภาคในตารางเดียว Top 5 Insights รอบเช้า-เย็น และข่าวสั้น'),
+  T('perf', 'market', 'ผลตอบแทนสินทรัพย์', 'Performance', '#/market/performance', false, 'bars', 'เทียบหุ้น ทอง น้ำมัน ค่าเงิน และกลุ่มอุตสาหกรรม 1W / 1M / YTD'),
+  T('heat', 'market', 'Snapshot Heatmap', 'Market Snapshot', '#/market/heatmap', false, 'grid', 'แผนที่สีตลาดโลก หุ้นสหรัฐ หุ้นไทย กองทุน และ DR เลือกช่วงเวลาได้'),
+  T('rotation', 'market', 'Rotation Map', 'Sector Rotation', '#/market/rotation', true, 'orbit', 'กลุ่มไหนเป็นผู้นำ กำลังฟื้น หรือเริ่มชะลอ พร้อมเส้นทาง 10 จุดล่าสุด', 'ใหม่'),
+  T('ranking', 'market', 'จัดอันดับความแข็งแรง', 'Market Ranking', '#/market/ranking', true, 'rank', 'เรียงกลุ่มตาม Strength, Momentum, Breadth และ Liquidity'),
+  T('view', 'market', 'มุมมองการลงทุน', 'House View', '#/market/view', true, 'compass', 'มุมมอง 17 สินทรัพย์ ตั้งแต่บวกถึงลบ ทั้งระยะสั้นและระยะกลาง'),
+  T('setov', 'market', 'ภาพรวมหุ้นไทย', 'SET Overview', '#/market/set', false, 'pulse', 'กลุ่มอุตสาหกรรม ความกว้างตลาด และหุ้นเด่นของวัน'),
+  T('calendar', 'market', 'ปฏิทินข่าวเศรษฐกิจ', 'Economic Calendar', '#/calendar', false, 'cal', 'NFP, CPI, FOMC นับถอยหลังเป็นเวลาไทย พร้อมวันหยุดตลาด'),
+  T('macro', 'market', 'Macro Dashboard', 'Macro · Valuation · Earnings', '#/macro', true, 'globe', 'ดอกเบี้ย เงินเฟ้อ GDP, Forward P/E เทียบค่าเฉลี่ย และทิศทางกำไร'),
+  T('research', 'market', 'บทวิเคราะห์', 'Research', '#/research', false, 'doc', 'บทความกลยุทธ์ เทคนิค และบริหารเงินจากทีม Supertrader'),
 
+  T('stocks', 'stock', 'ภาพรวมหุ้น', 'Stock Overview', '#/stocks', false, 'candle', 'Movers, Board รายกลุ่ม และ Explorer เทียบ P/E กับปันผล'),
+  T('newsradar', 'stock', 'News Radar', 'ข่าวรายหุ้น', '#/stocks/news', true, 'radar', 'ข่าวล่าสุดจับคู่กับหุ้น พร้อมโทนบวก/ลบ และหุ้นที่ถูกพูดถึงมาก'),
+  T('picks', 'stock', 'Top Picks สัญญาณเด่น', 'Signal Picks', '#/stocks/picks', true, 'target', '5 สัญญาณ: Breakout, ย่อในขาขึ้น, กลับตัว, Golden Cross, วอลุ่มพุ่ง'),
+  T('screener', 'stock', 'คัดกรองหุ้น', 'Stock Screener', '#/stocks/screener', true, 'filter', 'กรองหุ้นไทยและสหรัฐ 14 สูตรสำเร็จ หรือกำหนดเงื่อนไขเอง'),
+  T('chart', 'stock', 'กราฟ + แนวรับแนวต้าน', 'Chart & Levels', '#/stock/PTT', true, 'chart', 'แท่งเทียน เส้นค่าเฉลี่ย แนวรับแนวต้านอัตโนมัติ และแผนเทรดตัวอย่าง'),
+  T('lab', 'stock', 'Indicator Lab', 'Backtest อินดิเคเตอร์', '#/stocks/lab', true, 'flask', 'ทดสอบกฎ RSI, MACD, Breakout ย้อนหลัง ดู Win rate และ Expectancy', 'ใหม่'),
+  T('dividend', 'stock', 'Dividend Center', 'หุ้นปันผล', '#/stocks/dividend', true, 'coin', 'ประวัติปันผล 5 ปี เทียบ 2–4 ตัว และจำลองรายได้ปันผล'),
+  T('whale', 'stock', 'Whale Watch', 'เงินใหญ่ไหลเข้าออก', '#/stocks/whale', true, 'whale', 'หุ้นใหญ่สภาพคล่องสูง วอลุ่มผิดปกติ และเงินไหลรายกลุ่ม'),
+  T('ideas', 'stock', 'Portfolio Ideas', 'กลยุทธ์จัดพอร์ต', '#/stocks/ideas', true, 'bulb', 'Momentum, 52-Week Breakout, Low Vol Trend และอีกหลายสูตร พร้อมผลย้อนหลัง'),
+  T('scal', 'stock', 'ปฏิทินหุ้น', 'XD & Earnings', '#/stocks/calendar', false, 'cal', 'วันขึ้น XD และวันประกาศงบของหุ้นในรายการ'),
+
+  T('dr', 'deriv', 'DR Center', 'Depositary Receipts', '#/dr', true, 'globe', 'ลงทุนหุ้นต่างประเทศผ่าน DR: คัดกรอง DR Rating ปันผล และ DR ใหม่'),
+  T('dw', 'deriv', 'DW Search', 'ค้นหา DW', '#/dw', true, 'search', 'ค้นหา DW ตามหุ้นแม่ Call/Put ผู้ออก เดือนหมดอายุ และเทียบรุ่น'),
+  T('block', 'deriv', 'Block Trade Center', 'SSF · Open Interest', '#/blocktrade', true, 'blocks', 'OI Ranking, Heatmap, คำนวณต้นทุน และบันทึกแผน Block Trade'),
+  T('tfex', 'deriv', 'เครื่องคำนวณ TFEX', 'Futures Calculator', '#/calc/tfex', true, 'lever', 'S50, Single Stock Futures, ทองคำ, USD — จำนวนสัญญาและมาร์จิ้น'),
+
+  T('funds', 'wealth', 'คัดกรองกองทุน', 'Fund Screener', '#/funds', false, 'pie', 'กรองตามประเภท ความเสี่ยง ผลตอบแทน และค่าธรรมเนียม พร้อม Fund One Page'),
+  T('taxfund', 'wealth', 'กองทุนลดหย่อนภาษี', 'Tax Planner', '#/funds/tax', false, 'receipt', 'RMF และ ThaiESG คำนวณเพดานลดหย่อนและภาษีที่ประหยัดได้จากรายได้'),
+  T('xray', 'wealth', 'Portfolio X-Ray', 'Backtest · Risk · Stress', '#/portfolio', true, 'xray', 'จัดพอร์ตกองทุนหรือหุ้น ดูผลย้อนหลัง ความเสี่ยง Correlation และ Stress Test', 'ใหม่'),
+  T('wealthplan', 'wealth', 'Wealth Planner', 'Investment City', '#/portfolio/plan', true, 'city', 'วางแผนเป้าหมายและเกษียณ จำลอง 500 เส้นทาง และเมืองการลงทุน 3D'),
+
+  T('size', 'calc', 'Position Size หุ้น', 'Position Sizing', '#/calc/size', false, 'scale', 'ซื้อได้กี่หุ้นถึงเสี่ยงไม่เกินที่ตั้งไว้ ปัดตามกระดาน 100 หุ้น'),
+  T('pl', 'calc', 'กำไรขาดทุน + ค่าคอม', 'P/L & Fees', '#/calc/pl', false, 'receipt', 'กำไรสุทธิหลังค่าธรรมเนียมและ VAT พร้อมราคาที่เท่าทุน'),
+  T('dca', 'calc', 'DCA & ดอกเบี้ยทบต้น', 'Compound Planner', '#/calc/dca', false, 'grow', 'ลงทุนเดือนละเท่าไร นานแค่ไหน ถึงเป้าหมาย'),
+  T('gold', 'calc', 'แปลงราคาทองคำ', 'Gold Converter', '#/calc/gold', true, 'gold', 'Spot (USD/oz) ↔ ทองคำแท่ง 96.5% ต่อบาททองคำ'),
+
+  T('ai', 'learn', 'Ask AI', 'ผู้ช่วยเทรด', '#/ai', true, 'spark', 'ถามเรื่องเครื่องมือ ข่าวสัปดาห์นี้ หุ้นในรายการ และหลักการวางแผนเทรด'),
+  T('guide', 'learn', 'คู่มือการใช้งาน', 'User Guide', '#/learn', false, 'book', 'วิธีใช้ทุกเครื่องมือทีละขั้น พร้อมวิธีอ่านผล'),
+  T('videos', 'learn', 'วิดีโอสอน', 'Video Lessons', '#/learn/videos', true, 'play', 'คลิปสอนพื้นฐาน วิธีใช้เครื่องมือ และ Coaching ย้อนหลัง'),
+  T('docs', 'learn', 'เอกสารและแบบฟอร์ม', 'Documents', '#/docs', false, 'doc', 'คู่มือสมาชิก เอกสารประกอบคอร์ส และเอกสารความเสี่ยงผลิตภัณฑ์'),
+  T('game', 'learn', 'Trader Tower', 'เกมฝึกอ่านกราฟ', '#/game', false, 'tower', 'ปีนตึก 10 ชั้น: อ่านกราฟที่ซ่อนอนาคต แล้วตัดสินใจ Long, Short หรือรอ', 'เกม'),
+  T('fortune', 'learn', 'ไพ่เทรดเดอร์ประจำวัน', "Trader's Card", '#/fortune', false, 'cards', 'เปิดไพ่วินัยประจำวัน พร้อมวอลเปเปอร์มือถือ (เพื่อความบันเทิง)', 'สนุก'),
+];
 /* ---------- US stocks (demo prices) ---------- */
 const US = [
   ['AAPL', 'Apple', 'เทคโนโลยี', 254.6, 1.2, 38.5, 0.42, 3780],
