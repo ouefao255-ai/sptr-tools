@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Supertrader Tools · เครื่องมือเทรดสำหรับสมาชิก</title>
+<meta name="description" content="รวมเครื่องมือเทรดของ Super Trader Republic: ภาพรวมตลาด ปฏิทินข่าว คัดกรองหุ้น เครื่องคำนวณ และ Ask AI">
+<link rel="icon" href="assets/logo.png">
+<script>
+  // theme before first paint (no flash)
+  try { const t = localStorage.getItem('sptr-tools-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="Supertrader Tools หน้าแรก">
+      <img src="assets/logo.png" alt="Super Trader Republic" width="94" height="40">
+      <span class="brand-t"><b>TOOLS</b><small>สำหรับสมาชิก</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
+    <div class="top-r">
+      <button class="ibtn" id="themeBtn" type="button" aria-label="สลับธีมสว่าง/มืด" title="สลับธีม"></button>
+      <div id="who"></div>
+      <button class="ibtn mnu" id="mnuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<a class="fab" href="#/ai" id="fab" aria-label="Ask AI ถามผู้ช่วยเทรด">
+  <span class="fab-dot"></span><b>Ask AI</b>
+</a>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <img src="assets/logo.png" alt="" width="84" height="36">
+      <p>Supertrader Tools · เครื่องมือเทรดสำหรับสมาชิก Super Trader Republic</p>
+    </div>
+    <p class="disc">ข้อมูลและเครื่องมือในเว็ปไซต์นี้จัดทำเพื่อการศึกษาและประกอบการวางแผนเท่านั้น ไม่ถือเป็นคำแนะนำหรือการชักชวนให้ซื้อขายหลักทรัพย์หรือสัญญาซื้อขายล่วงหน้า ผู้ใช้ควรตรวจสอบข้อมูลจากแหล่งทางการก่อนตัดสินใจลงทุน การลงทุนมีความเสี่ยง</p>
+    <p class="mock">MOCKUP · ตัวเลขส่วนใหญ่เป็นข้อมูลตัวอย่าง (แต่ละหน้าบอกแหล่งข้อมูลไว้)</p>
+  </div>
+</footer>
+<div id="modal" class="modal" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
