@@ -1,41 +1,46 @@
-// public hub: skyline hero + search, market pulse, 6 categories, game/card promos, tool directory, how-to, about, member call-out
-import { $, $$, esc, nf, pct, tone, thDate, thTime, untilTxt } from '../util.js';
+// home: skyline hero (search opens Ctrl+K), market pulse, ticker tape, your shortcuts, a trader's day timeline, bento categories, promos, guide, member call-out
+import { $, esc, nf, pct, tone, thDate, thTime, untilTxt, member } from '../util.js';
 import { ic, ART } from '../icons.js';
-import { CATS, TOOLS, INDICES, indexSpark, nextBig, universe } from '../data.js';
+import { CATS, TOOLS, INDICES, indexSpark, nextBig, SET_HOLIDAYS } from '../data.js';
 import { spark } from '../chart.js';
-import { toolCard, openLogin, logo } from '../ui.js';
-import { member } from '../util.js';
-import { funds } from '../demo.js';
+import { openLogin } from '../ui.js';
+import { assets } from '../demo.js';
+import { pins, recent, toolById } from '../shell.js';
 
 export const title = '';
+
+// [minutes after midnight (Bangkok), time label, what happens, what to do, tool]
+const DAY = [
+  [360, '06:00', 'สรุปตลาดเช้า', 'ตลาดโลกเมื่อคืน และ Top 5 Insights', 'brief'],
+  [570, '09:30', 'เตรียมแผนก่อนเปิด', 'หุ้นที่เข้าสัญญาณเด่นวันนี้', 'picks'],
+  [600, '10:00', 'SET เปิดภาคเช้า', 'คำนวณขนาดไม้ก่อนส่งคำสั่ง', 'size'],
+  [870, '14:30', 'SET เปิดภาคบ่าย', 'หา DW ที่เหมาะกับมุมมอง', 'dw'],
+  [990, '16:30', 'ตลาดปิด', 'ทบทวนวงจรกลุ่มอุตสาหกรรม', 'rotation'],
+  [1080, '18:00', 'สรุปตลาดเย็น', 'ข่าวสำคัญที่ต้องติดตาม', 'brief'],
+  [1230, '20:30', 'ข่าวเศรษฐกิจสหรัฐ', 'NFP · CPI · FOMC เวลาไทย', 'calendar'],
+  [1290, '21:30', 'ตลาดสหรัฐเปิด', 'ลงทุนหุ้นสหรัฐผ่าน DR', 'dr'],
+];
+
 export function render(el) {
   const m = member.get();
   const pulse = INDICES.filter(i => ['SET', 'SPX', 'XAU', 'USDTHB'].includes(i.id));
-  const quick = ['brief', 'screener', 'calendar', 'size', 'funds', 'game'].map(id => TOOLS.find(t => t.id === id)).filter(Boolean);
-  const nFree = TOOLS.filter(t => !t.member).length;
+  const quick = ['brief', 'screener', 'calendar', 'size', 'funds', 'game'].map(toolById).filter(Boolean);
+  const tick = assets().map(a => `<a href="#/market/performance"><b>${esc(a.id)}</b><span>${nf(a.last, a.d)}</span><span class="${tone(a.chg)}">${pct(a.chg)}</span></a>`).join('');
+
   el.innerHTML = `
   <section class="hero">
     <div class="sky-bg"></div>
     <div class="hero-in">
       <div>
-        <h1>เทรดอย่างมีแผน<br>ด้วย<em>เครื่องมือชุดเดียวกับในห้องเรียน</em></h1>
-        <div class="en-sub" style="margin-top:12px">Super Trader Republic · Investment Tools</div>
+        <div class="en-sub">Super Trader Republic · Member Tools</div>
+        <h1 style="margin-top:14px">เทรดอย่างมีแผน<br><em>ด้วยเครื่องมือชุดเดียว<br>กับในห้องเรียน</em></h1>
         <hr class="glow-line">
-        <p class="lead">ดูตลาดโลก คัดหุ้น ค้นหา DR · DW · Block Trade คัดกองทุน วางแผนพอร์ต และคำนวณขนาดไม้ ครบในที่เดียวสำหรับสมาชิก Supertrader</p>
-        <div class="srch">
-          <label class="srch-box">${ic('search', 20)}<input id="q" type="search" placeholder="ค้นหาเครื่องมือ หุ้น หรือกองทุน เช่น PTT, NVDA, ทอง" autocomplete="off" aria-label="ค้นหา"><kbd>/</kbd></label>
-          <a class="btn btn-g btn-l" href="#/ai">${ic('spark', 18)} Ask AI</a>
-          <div class="srch-res" id="qres" role="listbox"></div>
-        </div>
-        <div class="hero-x">${quick.map(t => `<a class="chip" href="${esc(t.href)}">${ic(t.icon, 14)} ${esc(t.name)}</a>`).join('')}</div>
-        <div class="hero-stats">
-          <div><b>${TOOLS.length}</b><span>เครื่องมือ</span></div>
-          <div><b>${CATS.length}</b><span>หมวด: ตลาด · หุ้น · อนุพันธ์ · กองทุน · วางแผน · เรียนรู้</span></div>
-          <div><b>${nFree}</b><span>เครื่องมือใช้ได้ทุกคน</span></div>
-        </div>
+        <p class="lead">ตลาดโลก หุ้น DR · DW · Block Trade กองทุน และเครื่องคำนวณ ${TOOLS.length} ตัวในที่เดียว ค้นหาอะไรก็ได้ด้วยช่องเดียว</p>
+        <button class="hero-search" type="button" data-cmdk>${ic('search', 20)}<span>ค้นหาเครื่องมือ หุ้น หรือกองทุน<em class="ex"> เช่น PTT, ปันผล, ภาษี</em></span><kbd>Ctrl K</kbd></button>
+        <div class="hero-act"><span class="lbl">ยอดนิยม</span>${quick.map(t => `<a href="${esc(t.href)}">${ic(t.icon, 14)} ${esc(t.name)}</a>`).join('')}</div>
       </div>
       <div class="pulse-card">
-        <div class="ph"><span class="live">MARKET PULSE</span><a class="gold" href="#/market">ดูสรุปตลาด ›</a></div>
+        <div class="ph"><span class="live">MARKET PULSE</span><a class="gold" href="#/market">สรุปตลาด ›</a></div>
         <div class="mini">${pulse.map(i => `<a href="#/market/performance"><span class="nm"><b>${esc(i.name)}</b><span class="${tone(i.chg)} num">${pct(i.chg)}</span></span>
           <span class="px">${nf(i.last, i.d)}</span>${spark(indexSpark(i.id, i.chg), { h: 26 })}</a>`).join('')}</div>
         <a class="nextev" href="#/calendar" id="nextev"></a>
@@ -43,35 +48,36 @@ export function render(el) {
       </div>
     </div>
   </section>
+  <div class="ticker" aria-label="ราคาตลาดโลก (ข้อมูลตัวอย่าง)"><div class="ticker-t">${tick}${tick}</div></div>
 
   <div class="wrap">
+    <div class="sec" id="mine"></div>
+
     <div class="sec">
-      <div class="sec-h"><div><div class="eyebrow">เริ่มจากสิ่งที่อยากทำ</div><h2>6 หมวดเครื่องมือ</h2><p>จากภาพใหญ่ของตลาด ลงไปถึงหุ้นรายตัว อนุพันธ์ กองทุน และการวางแผนไม้</p></div>
-        <a class="btn" href="#/tools">เครื่องมือทั้งหมด ›</a></div>
-      <div class="cats c6">${CATS.map(c => `
-        <article class="cat">
-          <div class="cat-art"><span class="no">${c.no}</span>${ART[c.art] || ''}</div>
-          <div class="cat-b"><h3>${esc(c.name)}</h3><div class="en-sub" style="font-size:10.5px;color:var(--ink3)">${esc(c.en)}</div><p>${esc(c.sub)}</p></div>
-          <ul>${TOOLS.filter(t => t.cat === c.id).map(t => `<li><a href="${esc(t.href)}"><span class="ic">${ic(t.icon, 16)}</span>
-            <span>${esc(t.name)}<small>${esc(t.en)}</small></span>${t.member && !m ? ic('lock', 14, 'arr') : `<span class="arr">›</span>`}</a></li>`).join('')}</ul>
-        </article>`).join('')}
-      </div>
+      <div class="day" id="day"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><div><div class="eyebrow">Tool Suite</div><h2>6 หมวดเครื่องมือ</h2><p>จากภาพใหญ่ของตลาด ลงไปถึงหุ้นรายตัว อนุพันธ์ กองทุน และการวางแผนไม้</p></div>
+        <a class="btn" href="#/tools">${ic('grid', 16)} เครื่องมือทั้งหมด</a></div>
+      <div class="bento">${CATS.map((c, i) => {
+        const ts = TOOLS.filter(t => t.cat === c.id), lg = i < 2, show = ts.slice(0, lg ? 8 : 4);
+        return `<article class="bx${lg ? ' lg' : ''}">
+          <div class="bx-art"><span class="bx-no">${c.no}</span><span class="bx-ct">${ts.length} TOOLS</span>${ART[c.art] || ''}</div>
+          <div class="bx-b"><h3>${esc(c.name)}</h3><span class="en-sub">${esc(c.en)}</span><p>${esc(c.sub)}</p></div>
+          <ul>${show.map(t => `<li><a href="${esc(t.href)}">${ic(t.icon, 16)}<span>${esc(t.name)}</span>${t.member && !m ? `<i class="lk">${ic('lock', 12)}</i>` : ''}</a></li>`).join('')}</ul>
+          <div class="bx-f"><span>${ts.length > show.length ? `+${ts.length - show.length} เครื่องมือ` : `${ts.filter(t => !t.member).length} ตัวใช้ได้ทุกคน`}</span><a href="#/tools?cat=${c.id}">เปิดหมวด ›</a></div>
+        </article>`;
+      }).join('')}</div>
     </div>
 
     <div class="sec">
       <div class="promo">
         <a href="#/game"><div class="en-sub">Trader Tower · Chart Game</div><h3>ปีนตึกนักเทรด 10 ชั้น</h3>
-          <p>อ่านกราฟจริงที่ซ่อนอนาคตไว้ แล้วตัดสินใจ Long, Short หรือรอ มี 3 ชีวิต ฝึกวินัย Stop Loss ไปพร้อมกัน</p></a>
+          <p>อ่านกราฟที่ซ่อนอนาคตไว้ แล้วตัดสินใจ Long, Short หรือรอ มี 3 ชีวิต ฝึกวินัย Stop Loss ไปพร้อมกัน</p></a>
         <a class="g" href="#/fortune"><div class="en-sub" style="color:#ffd760">Trader's Card · Daily</div><h3>ไพ่เทรดเดอร์ประจำวัน</h3>
           <p>เลือก 1 ใน 3 ใบ รับข้อคิดวินัยประจำวัน พร้อมวอลเปเปอร์มือถือ (เพื่อความบันเทิง ไม่ใช่คำแนะนำการลงทุน)</p></a>
       </div>
-    </div>
-
-    <div class="sec" id="tools">
-      <div class="sec-h"><div><div class="eyebrow">Tools</div><h2>ค้นหาตามหมวด</h2><p>กรองตามหมวด หรือพิมพ์ค้นหาด้านบน · ไอคอนกุญแจคือเครื่องมือสำหรับสมาชิก</p></div>
-        <div class="chips" id="tchips">${[['all', 'ทั้งหมด'], ...CATS.map(c => [c.id, c.name]), ['free', 'ใช้ได้ทุกคน']].map(([k, t], i) =>
-          `<button class="chip ${i ? '' : 'on'}" data-c="${k}">${esc(t)} <b>${k === 'all' ? TOOLS.length : k === 'free' ? nFree : TOOLS.filter(x => x.cat === k).length}</b></button>`).join('')}</div></div>
-      <div class="tools" id="tgrid">${TOOLS.map(toolCard).join('')}</div>
     </div>
 
     <div class="sec">
@@ -86,15 +92,6 @@ export function render(el) {
       </div>
     </div>
 
-    <div class="sec">
-      <div class="about">
-        <div><div class="eyebrow">About</div><h2 style="margin:4px 0 8px">เครื่องมือจากห้องเรียน Super Trader Republic</h2>
-          <p class="muted">สร้างจากขั้นตอนที่สอนในคอร์ส: วางแผนก่อนเข้า กำหนดความเสี่ยงต่อไม้ และจดบันทึกทุกครั้ง เครื่องมือทุกตัวคำนวณในเครื่องของผู้ใช้ ไม่ส่งข้อมูลพอร์ตออกไปที่ไหน</p>
-          <a class="btn" href="#/join">ดูสิทธิ์สมาชิก ›</a></div>
-        <div class="num3"><div><b>${TOOLS.length}</b><span>เครื่องมือ</span></div><div><b>${TOOLS.length - nFree}</b><span>สำหรับสมาชิก</span></div><div><b>5</b><span>ตลาด: หุ้นไทย · US · TFEX · ทอง · กองทุน</span></div></div>
-      </div>
-    </div>
-
     <section class="cta">
       <div>
         <div class="eyebrow" style="color:#ffad1f">${m ? 'Member' : 'Join Supertrader'}</div>
@@ -103,58 +100,53 @@ export function render(el) {
         <ul><li>สรุปตลาด + วงจรกลุ่ม</li><li>คัดหุ้น + สัญญาณ</li><li>DR · DW · Block Trade</li><li>X-Ray พอร์ต + วางแผนเกษียณ</li><li>Ask AI</li></ul>
       </div>
       <div class="btns">${m ? `<a class="btn btn-g btn-l" href="#/learn/videos">ดูวิดีโอสอน</a><a class="btn btn-l" href="#/ai">ถาม Ask AI</a>`
-        : `<button class="btn btn-g btn-l" id="ctaLogin">เข้าสู่ระบบสมาชิก</button><a class="btn btn-l" href="#/join">สนใจสมัครเรียน</a>`}</div>
+        : `<button class="btn btn-g btn-l" id="ctaLogin">เข้าสู่ระบบสมาชิก</button><a class="btn btn-l" href="#/join">ดูสิทธิ์สมาชิก</a>`}</div>
     </section>
   </div>`;
 
   $('#ctaLogin', el)?.addEventListener('click', () => openLogin());
 
-  // next big news countdown (ticks every 30 s)
-  const tick = () => {
+  // your shortcuts: pinned first, then recently used, topped up with suggestions
+  const drawMine = () => {
+    const p = pins.get(), r = recent.get().filter(id => !p.includes(id));
+    const fill = ['brief', 'screener', 'size', 'calendar', 'funds', 'dca', 'dr', 'picks'].filter(id => !p.includes(id) && !r.includes(id));
+    const list = [...p.map(id => [id, 'p']), ...r.map(id => [id, 'r']), ...fill.map(id => [id, 's'])].slice(0, 6);
+    const personal = p.length + r.length > 0;
+    $('#mine', el).innerHTML = `<div class="sec-h"><div><div class="eyebrow">${personal ? 'Your Shortcuts' : 'Start Here'}</div><h2>${personal ? 'ทางลัดของคุณ' : 'เริ่มต้นที่นี่'}</h2>
+      <p>${personal ? 'เครื่องมือที่ปักหมุดและใช้ล่าสุด กด ★ ปักหมุด ที่หัวของแต่ละหน้าเพื่อเพิ่ม' : 'เครื่องมือที่สมาชิกใช้บ่อย เมื่อใช้งานแล้ว ส่วนนี้จะจำเครื่องมือของคุณให้อัตโนมัติ'}</p></div>
+      <button class="btn" type="button" data-cmdk>${ic('search', 16)} ค้นหาทุกอย่าง <kbd>Ctrl K</kbd></button></div>
+      <div class="shortcuts">${list.map(([id, k]) => { const t = toolById(id); return `<a class="sc" href="${esc(t.href)}"><span class="k ${k}">${k === 'p' ? '★ ปักหมุด' : k === 'r' ? 'ล่าสุด' : 'แนะนำ'}</span>
+        <span class="ic">${ic(t.icon, 19)}</span><span><b>${esc(t.name)}</b><small>${esc(t.en)}</small></span></a>`; }).join('')}</div>`;
+  };
+  drawMine();
+
+  // a trader's day: highlight what to use right now (Bangkok time)
+  const drawDay = () => {
+    const b = new Date(Date.now() + 7 * 3600e3), mins = b.getUTCHours() * 60 + b.getUTCMinutes(), dow = b.getUTCDay(), iso = b.toISOString().slice(0, 10);
+    const off = dow === 0 || dow === 6 || SET_HOLIDAYS.includes(iso);
+    let cur = -1; DAY.forEach((d, i) => { if (mins >= d[0]) cur = i; });
+    const nowI = off ? -1 : cur;
+    const pick = off ? toolById('xray') : toolById(DAY[Math.max(0, cur)][4]);
+    const hh = String(b.getUTCHours()).padStart(2, '0') + ':' + String(b.getUTCMinutes()).padStart(2, '0');
+    const nowTxt = off ? 'วันนี้ตลาดหุ้นไทยหยุด' : cur < 0 ? 'ก่อนเริ่มวัน · ถัดไป 06:00 สรุปตลาดเช้า' : DAY[cur][2];
+    const box = $('#day', el); box.style.setProperty('--nowx', ((Math.max(0, nowI) + .5) / DAY.length * 100).toFixed(0) + '%');
+    box.innerHTML = `<div class="day-h"><div><div class="eyebrow">A Trader's Day</div><h3>วันนี้ควรใช้เครื่องมือไหน</h3>
+        <p>ไล่ตามเวลาตลาด (เวลาไทย) ${off ? 'วันหยุดเหมาะกับทบทวนพอร์ตและวางแผนระยะยาว' : 'จุดสีทองคือช่วงเวลาตอนนี้'}</p></div>
+      <div class="day-now"><span class="clk">${hh}</span><span class="t">${esc(nowTxt)}<small>แนะนำ: ${esc(pick.name)}</small></span><a class="btn btn-g btn-s" href="${esc(pick.href)}">เปิด ›</a></div></div>
+      <div class="track">${DAY.map((d, i) => { const t = toolById(d[4]); return `<a class="stop${!off && i < cur ? ' past' : ''}${i === nowI ? ' now' : ''}" href="${esc(t.href)}">
+        ${i === nowI ? '<span class="nowlbl">NOW</span>' : ''}<span class="tm">${d[1]}</span><b>${esc(d[2])}</b><small>${esc(d[3])}</small><span class="go">${ic(t.icon, 13)} ${esc(t.name)}</span></a>`; }).join('')}</div>`;
+    const tr = box.querySelector('.track'), st = box.querySelector('.stop.now');   // keep "now" in view on narrow screens without moving the page
+    if (st && tr.scrollWidth > tr.clientWidth) tr.scrollLeft = st.offsetLeft - (tr.clientWidth - st.clientWidth) / 2;
+  };
+  drawDay();
+
+  // next big news countdown (ticks every 30 s; the day timeline follows the clock)
+  const tickEv = () => {
     const e = nextBig(), box = $('#nextev', el); if (!e || !box) return;
     box.innerHTML = `<span class="cd">${untilTxt(e.t - Date.now())}</span><span class="t">${esc(e.name)}<small>${esc(e.en)} · ${thDate(e.t)} ${thTime(e.t)} น. (เวลาไทย)</small></span><span class="go">ปฏิทิน ›</span>`;
   };
-  tick(); const timer = setInterval(tick, 30e3);
-
-  // category filter
-  const chips = $('#tchips', el), grid = $('#tgrid', el);
-  chips.addEventListener('click', e => {
-    const b = e.target.closest('[data-c]'); if (!b) return;
-    $$('.chip', chips).forEach(c => c.classList.toggle('on', c === b));
-    const c = b.dataset.c;
-    grid.innerHTML = TOOLS.filter(t => c === 'all' || (c === 'free' ? !t.member : t.cat === c)).map(toolCard).join('');
-  });
-
-  // search: tools + stocks
-  const q = $('#q', el), res = $('#qres', el);
-  let act = 0, items = [];
-  const norm = s => String(s).toLowerCase();
-  const find = v => {
-    const k = norm(v.trim()); if (!k) return [];
-    const tools = TOOLS.filter(t => norm(t.name + ' ' + t.en + ' ' + t.desc + ' ' + t.id).includes(k) || (k.includes('ทอง') && t.id === 'gold'))
-      .map(t => ({ href: t.href, html: `<span class="ic gold">${ic(t.icon, 18)}</span><span>${esc(t.name)}</span><span class="k">เครื่องมือ</span>` }));
-    const stocks = universe().filter(s => norm(s.sym).startsWith(k) || norm(s.name).includes(k) || norm(s.nameEn).includes(k)).slice(0, 6)
-      .map(s => ({ href: '#/stock/' + s.sym, html: `${logo(s, 26)}<span><b class="num">${esc(s.sym)}</b> <span class="muted">${esc(s.name)}</span></span><span class="k">${s.mk === 'TH' ? 'หุ้นไทย' : 'หุ้นสหรัฐ'}</span>` }));
-    const fds = funds().filter(f => norm(f.code).includes(k) || norm(f.name).includes(k)).slice(0, 3)
-      .map(f => ({ href: '#/funds?f=' + f.code, html: `<span class="ic gold">${ic('pie', 18)}</span><span><b class="num">${esc(f.code)}</b> <span class="muted">${esc(f.name)}</span></span><span class="k">กองทุน</span>` }));
-    return [...tools, ...stocks, ...fds].slice(0, 10);
-  };
-  const draw = () => {
-    items = find(q.value);
-    if (!q.value.trim()) { res.classList.remove('open'); return; }
-    res.innerHTML = items.length ? items.map((it, i) => `<a href="${esc(it.href)}" class="${i === act ? 'act' : ''}" role="option">${it.html}</a>`).join('')
-      : `<div class="empty">ไม่พบ "${esc(q.value)}" ลองพิมพ์ชื่อหุ้น เช่น PTT หรือชื่อเครื่องมือ เช่น คำนวณ</div>`;
-    res.classList.add('open');
-  };
-  q.addEventListener('input', () => { act = 0; draw(); });
-  q.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { act = Math.min(items.length - 1, act + 1); draw(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { act = Math.max(0, act - 1); draw(); e.preventDefault(); }
-    else if (e.key === 'Enter' && items[act]) location.hash = items[act].href.slice(1);
-    else if (e.key === 'Escape') { q.value = ''; draw(); }
-  });
-  const outside = e => { if (!e.target.closest('.srch')) res.classList.remove('open'); };
-  const slash = e => { if (e.key === '/' && document.activeElement !== q && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); q.focus(); } };
-  document.addEventListener('click', outside); document.addEventListener('keydown', slash);
-  return () => { clearInterval(timer); document.removeEventListener('click', outside); document.removeEventListener('keydown', slash); };
+  tickEv();
+  const timer = setInterval(() => { tickEv(); drawDay(); }, 30e3);
+  window.addEventListener('pins-change', drawMine);
+  return () => { clearInterval(timer); window.removeEventListener('pins-change', drawMine); };
 }

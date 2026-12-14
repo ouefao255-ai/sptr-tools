@@ -1,8 +1,9 @@
-// shell: hash router, top nav + mega menu, Classic/Modern theme, reading mode, member state, member-only gate
+// shell: hash router, top nav + mega menu (home), left sidebar (tool pages + mobile drawer), Ctrl+K search, Classic/Modern theme, reading mode, member gate
 import { $, $$, esc, member, theme } from './util.js';
 import { ic } from './icons.js';
 import { openLogin, openAccount, gateCard } from './ui.js';
-import { CATS, TOOLS } from './data.js';
+import { CATS, TOOLS, SET_HOLIDAYS } from './data.js';
+import { drawSide, bindSide, toolFor, decorateHeader, recent } from './shell.js';
 import { installSky } from './sky.js';
 import * as hub from './pages/hub.js';
 import * as tools from './pages/tools.js';
@@ -27,21 +28,18 @@ import * as docs from './pages/docs.js';
 
 const ROUTES = { '': hub, tools, market: markethub, calendar, stocks, stock, calc, ai, learn, join, macro, research, dr, dw, blocktrade, funds, portfolio, game, fortune, docs };
 const ALIAS = { screener: ['stocks', 'screener'], about: ['join'] };
-const NAV = [['home', 'หน้าแรก', '#/'], ['tools', 'เครื่องมือทั้งหมด', null], ['calendar', 'ปฏิทินข่าว', '#/calendar'], ['docs', 'เอกสาร', '#/docs'],
-  ['videos', 'วิดีโอสอน', '#/learn/videos'], ['guide', 'คู่มือ', '#/learn'], ['about', 'เกี่ยวกับ', '#/join']];
+const NAV = [['home', 'หน้าแรก', '#/'], ['tools', 'เครื่องมือทั้งหมด', null], ['calendar', 'ปฏิทินข่าว', '#/calendar'], ['guide', 'คู่มือ', '#/learn'], ['about', 'เกี่ยวกับ', '#/join']];
 const navKey = (name, args) => name === '' ? 'home' : name === 'calendar' ? 'calendar' : name === 'docs' ? 'docs' : name === 'join' ? 'about'
   : name === 'learn' ? (args[0] === 'videos' ? 'videos' : 'guide') : 'tools';
 
-const main = $('#main'), nav = $('#nav'), mega = $('#mega');
+const main = $('#main'), nav = $('#nav'), mega = $('#mega'), side = $('#side'), scrim = $('#scrim');
 const narrow = () => matchMedia('(max-width: 1180px)').matches;
 let cleanup = null;
 
 installSky();
 nav.innerHTML = NAV.map(([k, t, h]) => h ? `<a href="${h}" data-k="${k}">${esc(t)}</a>`
-  : `<button type="button" data-k="${k}" id="megaBtn" aria-expanded="false" aria-controls="mega">${esc(t)} ${ic('chev', 14)}</button>`).join('')
-  // small screens: theme + reading-mode controls live inside the drawer
-  + `<div class="nav-x"><span>รูปแบบหน้าจอ</span><div class="mode" role="group" aria-label="รูปแบบหน้าจอ"><button type="button" data-m="light">Classic</button><button type="button" data-m="dark">Modern</button></div>
-     <button class="ibtn aa" type="button" aria-pressed="false" title="โหมดอ่านง่าย">Aa</button></div>`;
+  : `<button type="button" data-k="${k}" id="megaBtn" aria-expanded="false" aria-controls="mega">${esc(t)} ${ic('chev', 14)}</button>`).join('');
+bindSide(side);
 
 function drawMega() {
   const m = member.get();
@@ -76,20 +74,43 @@ function drawWho() {
 function drawMode() {
   $$('.mode button').forEach(b => { const on = b.dataset.m === theme.get(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const aa = document.documentElement.dataset.aa === '1';
-  $$('#aaBtn, .nav-x .aa').forEach(b => { b.classList.toggle('on', aa); b.setAttribute('aria-pressed', aa); });
+  $$('#aaBtn, .aa').forEach(b => { b.classList.toggle('on', aa); b.setAttribute('aria-pressed', aa); });
   document.querySelector('meta[name="theme-color"]').content = theme.get() === 'dark' ? '#0a111e' : '#eef2f8';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.mode [data-m]'); if (!b || b.dataset.m === theme.get()) return;
   theme.set(b.dataset.m); drawMode(); window.dispatchEvent(new Event('theme-change'));
 });
-$$('#aaBtn, .nav-x .aa').forEach(x => x.addEventListener('click', () => {
+document.addEventListener('click', e => {
+  if (!e.target.closest('#aaBtn, .aa')) return;
   const on = document.documentElement.dataset.aa !== '1';
   if (on) document.documentElement.dataset.aa = '1'; else delete document.documentElement.dataset.aa;
   try { localStorage.setItem('sptr-tools-aa', on ? '1' : '0'); } catch (e) {}
   drawMode(); window.dispatchEvent(new Event('theme-change'));   // canvases redraw at the new size
-}));
-$('#mnuBtn').addEventListener('click', () => { const o = nav.classList.toggle('open'); $('#mnuBtn').setAttribute('aria-expanded', o); });
+});
+// sidebar drawer (small screens, every page)
+const setDrawer = o => { document.body.classList.toggle('sn-open', o); scrim.hidden = !o; $('#mnuBtn').setAttribute('aria-expanded', o); };
+$('#mnuBtn').addEventListener('click', () => setDrawer(!document.body.classList.contains('sn-open')));
+scrim.addEventListener('click', () => setDrawer(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sn-open')) setDrawer(false); });
+
+// SET session status in the header (Bangkok time)
+function drawMkt() {
+  const b = new Date(Date.now() + 7 * 3600e3), iso = b.toISOString().slice(0, 10), d = b.getUTCDay(), mins = b.getUTCHours() * 60 + b.getUTCMinutes();
+  const hh = String(b.getUTCHours()).padStart(2, '0') + ':' + String(b.getUTCMinutes()).padStart(2, '0');
+  const tradeDay = d > 0 && d < 6 && !SET_HOLIDAYS.includes(iso);
+  const open = tradeDay && ((mins >= 600 && mins < 750) || (mins >= 870 && mins < 990));
+  const lbl = open ? 'SET เปิดตลาด' : tradeDay && mins >= 750 && mins < 870 ? 'SET พักเที่ยง' : tradeDay && mins < 600 ? 'SET ก่อนเปิด' : 'SET ปิดตลาด';
+  $('#mkt').innerHTML = `<i class="${open ? 'on' : ''}"></i>${lbl}<b>${hh}</b>`;
+  $('#mkt').title = 'เวลาไทย · ภาคเช้า 10:00–12:30 · ภาคบ่าย 14:30–16:30';
+}
+// redraw the sidebar for the current route (pins changed, member changed)
+function routeTool() {
+  const [p] = location.hash.slice(1).split('?');
+  let parts = p.split('/').filter(Boolean);
+  if (ALIAS[parts[0]]) parts = [...ALIAS[parts[0]], ...parts.slice(1)];
+  return parts.length && ROUTES[parts[0]] ? toolFor(parts.join('/')) : null;
+}
 
 function go() {
   try { cleanup?.(); } catch (e) {}
@@ -114,7 +135,10 @@ function go() {
   }
   const k = ROUTES[name] ? navKey(name, args) : 'home';
   $$('[data-k]', nav).forEach(a => a.classList.toggle('on', a.dataset.k === k));
-  nav.classList.remove('open'); $('#mnuBtn').setAttribute('aria-expanded', 'false');
+  const tool = ROUTES[name] && name ? toolFor(parts.join('/')) : null;
+  document.body.classList.toggle('app', !!(ROUTES[name] && name));
+  if (tool) { decorateHeader(main, tool); recent.push(tool.id); }
+  drawSide(side, tool); drawMode(); setDrawer(false);
   $('#fab').classList.toggle('hide', name === 'ai' || name === 'game');
 }
 
@@ -126,6 +150,7 @@ window.addEventListener('hashchange', () => {
   go(); if (!same) window.scrollTo(0, 0);
 });
 window.addEventListener('member-change', () => { drawWho(); drawMega(); go(); window.scrollTo(0, 0); });
-drawWho(); drawMode(); drawMega(); drawFoot();
+window.addEventListener('pins-change', () => { drawSide(side, routeTool()); drawMode(); });
+drawWho(); drawMode(); drawMega(); drawFoot(); drawMkt(); setInterval(drawMkt, 30e3);
 lastPath = location.hash.split('?')[0];
 go();

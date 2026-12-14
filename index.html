@@ -15,8 +15,12 @@
     if (localStorage.getItem('sptr-tools-aa') === '1') document.documentElement.dataset.aa = '1';
   } catch (e) {}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/luxe.css">
 </head>
 <body>
 <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
@@ -27,7 +31,9 @@
       <span class="brand-t"><b>TOOLS</b><small>สำหรับสมาชิก</small></span>
     </a>
     <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
+    <button class="cmdk-pill" type="button" data-cmdk aria-label="ค้นหา (Ctrl K)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>ค้นหาเครื่องมือ หุ้น กองทุน</span><kbd>Ctrl K</kbd></button>
     <div class="top-r">
+      <span class="mkt" id="mkt"></span>
       <div class="mode" id="mode" role="group" aria-label="รูปแบบหน้าจอ">
         <button type="button" data-m="light" title="Classic: พื้นสว่าง">Classic</button>
         <button type="button" data-m="dark" title="Modern: พื้นเข้ม">Modern</button>
@@ -41,6 +47,8 @@
   </div>
   <div class="mega" id="mega" hidden></div>
 </header>
+<aside class="sidenav" id="side" aria-label="เมนูเครื่องมือ"></aside>
+<div class="scrim" id="scrim" hidden></div>
 <main id="main" tabindex="-1"></main>
 <a class="fab" href="#/ai" id="fab" aria-label="Ask AI ถามผู้ช่วยเทรด">
   <span class="fab-dot"></span><b>Ask AI</b>
