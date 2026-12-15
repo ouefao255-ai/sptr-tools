@@ -3,7 +3,8 @@ import { $, $$, esc, nf, pct, tone, big, floorTick, roundTick, isoLabel } from '
 import { bySym, history, stat, TH_AS_OF } from '../data.js';
 import { levels, macd } from '../ta.js';
 import { candleChart } from '../chart.js';
-import { logo } from '../ui.js';
+import { logo, copyToAI } from '../ui.js';
+import { ic } from '../icons.js';
 import { trendBadge } from './screener.js';
 
 export const member = true;
@@ -58,7 +59,8 @@ export function render(el, args, opt = {}) {
           </div>
           <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
             <a class="btn btn-g" href="#/calc/size?sym=${s.sym}&p=${entry}&sl=${sl}&tp=${tp}">คำนวณ Position Size จากแผนนี้ ›</a>
-            <a class="btn" href="#/ai?q=${encodeURIComponent(s.sym + ' แนวรับแนวต้านอยู่ตรงไหน')}">ถาม AI เรื่อง ${esc(s.sym)}</a></div>
+            <a class="btn" href="#/desk/${s.sym}">${ic('gauge', 16)} เปิดในห้องเทรด</a>
+            <button class="btn" type="button" id="stAI">${ic('copy', 16)} คัดลอกแผนไปถาม AI</button></div>
           ${rr < 1.5 ? `<div class="warn" style="margin-top:12px">Risk : Reward ต่ำกว่า 1 : 1.5 — ราคาอยู่ใกล้แนวต้านเกินไป รอให้ย่อลงใกล้แนวรับก่อนน่าจะคุ้มกว่า</div>` : ''}
         </section>
       </div>
@@ -90,6 +92,11 @@ export function render(el, args, opt = {}) {
 
   const cv = $('#cv', el);
   const chart = candleChart(cv, { get bars() { return bars.slice(-view.n); }, allCloses: bars.map(b => b.c), levels: lv, show: view, digits: dg });
+  $('#stAI', el)?.addEventListener('click', () => copyToAI([`ช่วยตรวจแผนเทรดหุ้น ${s.sym} (${s.nameEn}) ให้หน่อย (ตัวเลขเป็นข้อมูลตัวอย่างจาก Super Trader Private)`,
+    `ราคา ${nf(entry)} (${pct(s.chg)}) · แนวรับ ${lv.sup.slice(0, 3).map(l => nf(l.p)).join(', ') || '–'} · แนวต้าน ${lv.res.slice(0, 3).map(l => nf(l.p)).join(', ') || '–'}`,
+    `RSI 14 = ${nf(t.rsi, 0)} · เทรนด์ ${t.trend === 'up' ? 'ขาขึ้น' : t.trend === 'dn' ? 'ขาลง' : 'ไซด์เวย์'} (SMA20 ${nf(t.sma20)}, SMA50 ${nf(t.sma50)})`,
+    `แผน: เข้า ${nf(entry)} · Stop Loss ${nf(sl)} · เป้าหมาย ${nf(tp)} · Risk:Reward 1:${nf(rr, 2)}`,
+    `คำถาม: แผนนี้สมเหตุสมผลไหม ควรรอจุดเข้าที่ดีกว่าหรือเปล่า และมีความเสี่ยงอะไรที่ควรระวัง ตอบเป็นข้อสั้นๆ`].join('\n')));
   $('#rng', el).addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; view.n = +b.dataset.n; $$('#rng button', el).forEach(x => x.classList.toggle('on', x === b)); chart.draw(); });
   $('#tg', el).addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; view[b.dataset.k] = !view[b.dataset.k]; b.classList.toggle('on', view[b.dataset.k]); chart.draw(); });
   const th = () => chart.draw(); window.addEventListener('theme-change', th);

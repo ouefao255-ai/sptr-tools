@@ -11,7 +11,7 @@ export const CATS = [
   { id: 'stock', no: '02', name: 'หุ้น', en: 'Stock Intelligence', sub: 'คัดหุ้น สัญญาณ ทดสอบอินดิเคเตอร์ ปันผล', art: 'candle' },
   { id: 'deriv', no: '03', name: 'DR · DW · Block Trade', en: 'Derivatives & DR', sub: 'หุ้นต่างประเทศผ่าน DR, ค้นหา DW, SSF', art: 'lever' },
   { id: 'wealth', no: '04', name: 'กองทุน & พอร์ต', en: 'Funds & Wealth', sub: 'คัดกองทุน X-Ray พอร์ต วางแผนเกษียณ', art: 'city' },
-  { id: 'calc', no: '05', name: 'วางแผนเทรด', en: 'Trade Planner', sub: 'ขนาดไม้ ค่าคอม TFEX ทองคำ', art: 'scale' },
+  { id: 'calc', no: '05', name: 'วางแผนเทรด', en: 'Trade Planner', sub: 'ห้องเทรด บันทึกเทรด ขนาดไม้ TFEX', art: 'scale' },
   { id: 'learn', no: '06', name: 'เรียนรู้ & สนุก', en: 'Learn & Play', sub: 'Ask AI คู่มือ วิดีโอ เกม และไพ่ประจำวัน', art: 'book' },
 ];
 
@@ -49,6 +49,8 @@ export const TOOLS = [
   T('xray', 'wealth', 'Portfolio X-Ray', 'Backtest · Risk · Stress', '#/portfolio', true, 'xray', 'จัดพอร์ตกองทุนหรือหุ้น ดูผลย้อนหลัง ความเสี่ยง Correlation และ Stress Test', 'ใหม่'),
   T('wealthplan', 'wealth', 'Wealth Planner', 'Investment City', '#/portfolio/plan', true, 'city', 'วางแผนเป้าหมายและเกษียณ จำลอง 500 เส้นทาง และเมืองการลงทุน 3D'),
 
+  T('desk', 'calc', 'ห้องเทรดวันนี้', 'Trading Desk', '#/desk', false, 'gauge', 'กรอบราคาคาดหมาย ±1SD ระดับสำคัญ ช่วงข่าวแรง และเช็กลิสต์ก่อนเข้าไม้ ในจอเดียว', 'ใหม่'),
+  T('journal', 'calc', 'บันทึกเทรด', 'Trade Journal', '#/journal', false, 'journal', 'จดทุกไม้ ดู Win rate, R เฉลี่ย, Expectancy และวินัยตามเช็กลิสต์', 'ใหม่'),
   T('size', 'calc', 'Position Size หุ้น', 'Position Sizing', '#/calc/size', false, 'scale', 'ซื้อได้กี่หุ้นถึงเสี่ยงไม่เกินที่ตั้งไว้ ปัดตามกระดาน 100 หุ้น'),
   T('pl', 'calc', 'กำไรขาดทุน + ค่าคอม', 'P/L & Fees', '#/calc/pl', false, 'receipt', 'กำไรสุทธิหลังค่าธรรมเนียมและ VAT พร้อมราคาที่เท่าทุน'),
   T('dca', 'calc', 'DCA & ดอกเบี้ยทบต้น', 'Compound Planner', '#/calc/dca', false, 'grow', 'ลงทุนเดือนละเท่าไร นานแค่ไหน ถึงเป้าหมาย'),

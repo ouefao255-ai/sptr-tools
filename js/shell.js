@@ -83,7 +83,8 @@ document.addEventListener('click', e => {
 /* ---------- command palette (Ctrl+K, "/") ---------- */
 const KW = { taxfund: 'ภาษี ลดหย่อน rmf thaiesg', wealthplan: 'เกษียณ เป้าหมาย retire', dividend: 'ปันผล xd', gold: 'ทอง xau', calendar: 'ข่าว nfp cpi fomc fed',
   brief: 'ข่าว สรุป เช้า เย็น', xray: 'พอร์ต portfolio ความเสี่ยง', chart: 'กราฟ แนวรับ แนวต้าน', size: 'กี่หุ้น ขนาดไม้ position', tfex: 's50 ฟิวเจอร์ส futures', dca: 'ออม ทบต้น รายเดือน', rotation: 'กลุ่ม sector rrg', dr: 'หุ้นต่างประเทศ nvda apple',
-  dw: 'warrant วอแรนต์', block: 'ssf block บล็อกเทรด', screener: 'คัด กรอง หุ้น', game: 'เกม', fortune: 'ดวง ไพ่' };
+  dw: 'warrant วอแรนต์', block: 'ssf block บล็อกเทรด', screener: 'คัด กรอง หุ้น', game: 'เกม', fortune: 'ดวง ไพ่',
+  desk: 'กรอบราคา sd ระดับ เช็กลิสต์ ข่าวแรง desk', journal: 'บันทึก จด สถิติ win rate journal', };
 const norm = s => String(s).toLowerCase();
 let pal = null, items = [], act = 0;
 

@@ -89,3 +89,22 @@ export function heatColor(c, s = 2.5) {
 export function rowLinks(root, sel = '[data-href]', opt = {}) {
   root.addEventListener('click', e => { const r = e.target.closest(sel); if (r && !opt.preview && !e.target.closest('a,button,input,select')) location.hash = r.dataset.href; });
 }
+
+/* ---------- toast (short message, bottom of the screen) ---------- */
+export function toast(html, tone = '') {
+  let box = document.getElementById('toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.className = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+  const t = document.createElement('div'); t.className = 'toast ' + tone; t.innerHTML = html; box.append(t);
+  requestAnimationFrame(() => t.classList.add('in'));
+  setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 4200);
+}
+
+/* ---------- copy a ready-made question for an AI chat ---------- */
+export async function copyToAI(text) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+  toast(ok ? `${ic('check', 16)} คัดลอกคำถามแล้ว · วางในห้อง <a href="#/ai">Ask AI</a> หรือแชท AI ที่คุณใช้` : 'คัดลอกไม่ได้ ลองกดค้างที่ข้อความแล้วคัดลอกเอง', ok ? 'ok' : 'bad');
+}

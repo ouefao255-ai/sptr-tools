@@ -12,10 +12,10 @@ export const title = '';
 // [minutes after midnight (Bangkok), time label, what happens, what to do, tool]
 const DAY = [
   [360, '06:00', 'สรุปตลาดเช้า', 'ตลาดโลกเมื่อคืน และ Top 5 Insights', 'brief'],
-  [570, '09:30', 'เตรียมแผนก่อนเปิด', 'หุ้นที่เข้าสัญญาณเด่นวันนี้', 'picks'],
+  [570, '09:30', 'เตรียมแผนก่อนเปิด', 'กรอบราคาวันนี้ + เช็กลิสต์', 'desk'],
   [600, '10:00', 'SET เปิดภาคเช้า', 'คำนวณขนาดไม้ก่อนส่งคำสั่ง', 'size'],
   [870, '14:30', 'SET เปิดภาคบ่าย', 'หา DW ที่เหมาะกับมุมมอง', 'dw'],
-  [990, '16:30', 'ตลาดปิด', 'ทบทวนวงจรกลุ่มอุตสาหกรรม', 'rotation'],
+  [990, '16:30', 'ตลาดปิด', 'จดไม้วันนี้ลงสมุดเทรด', 'journal'],
   [1080, '18:00', 'สรุปตลาดเย็น', 'ข่าวสำคัญที่ต้องติดตาม', 'brief'],
   [1230, '20:30', 'ข่าวเศรษฐกิจสหรัฐ', 'NFP · CPI · FOMC เวลาไทย', 'calendar'],
   [1290, '21:30', 'ตลาดสหรัฐเปิด', 'ลงทุนหุ้นสหรัฐผ่าน DR', 'dr'],
@@ -24,7 +24,7 @@ const DAY = [
 export function render(el) {
   const m = member.get();
   const pulse = INDICES.filter(i => ['SET', 'SPX', 'XAU', 'USDTHB'].includes(i.id));
-  const quick = ['brief', 'screener', 'calendar', 'size', 'funds', 'game'].map(toolById).filter(Boolean);
+  const quick = ['desk', 'brief', 'screener', 'calendar', 'journal', 'funds'].map(toolById).filter(Boolean);
   const tick = assets().map(a => `<a href="#/market/performance"><b>${esc(a.id)}</b><span>${nf(a.last, a.d)}</span><span class="${tone(a.chg)}">${pct(a.chg)}</span></a>`).join('');
 
   el.innerHTML = `

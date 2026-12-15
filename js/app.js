@@ -26,8 +26,11 @@ import * as portfolio from './pages/portfolio.js';
 import * as game from './pages/game.js';
 import * as fortune from './pages/fortune.js';
 import * as docs from './pages/docs.js';
+import * as desk from './pages/desk.js';
+import * as journal from './pages/journal.js';
+import { installBell } from './alerts.js';
 
-const ROUTES = { '': hub, tools, market: markethub, calendar, stocks, stock, calc, ai, learn, join, macro, research, dr, dw, blocktrade, funds, portfolio, game, fortune, docs };
+const ROUTES = { '': hub, tools, market: markethub, calendar, stocks, stock, calc, ai, learn, join, macro, research, dr, dw, blocktrade, funds, portfolio, game, fortune, docs, desk, journal };
 const ALIAS = { screener: ['stocks', 'screener'], about: ['join'] };
 const NAV = [['home', 'หน้าแรก', '#/'], ['tools', 'เครื่องมือทั้งหมด', null], ['calendar', 'ปฏิทินข่าว', '#/calendar'], ['guide', 'คู่มือ', '#/learn'], ['about', 'เกี่ยวกับ', '#/join']];
 const navKey = (name, args) => name === '' ? 'home' : name === 'calendar' ? 'calendar' : name === 'docs' ? 'docs' : name === 'join' ? 'about'
@@ -38,6 +41,7 @@ const narrow = () => matchMedia('(max-width: 1180px)').matches;
 let cleanup = null;
 
 installSky();
+installBell($('#who'));
 nav.innerHTML = NAV.map(([k, t, h]) => h ? `<a href="${h}" data-k="${k}">${esc(t)}</a>`
   : `<button type="button" data-k="${k}" id="megaBtn" aria-expanded="false" aria-controls="mega">${esc(t)} ${ic('chev', 14)}</button>`).join('');
 bindSide(side);
@@ -102,8 +106,9 @@ function drawMkt() {
   const tradeDay = d > 0 && d < 6 && !SET_HOLIDAYS.includes(iso);
   const open = tradeDay && ((mins >= 600 && mins < 750) || (mins >= 870 && mins < 990));
   const lbl = open ? 'SET เปิดตลาด' : tradeDay && mins >= 750 && mins < 870 ? 'SET พักเที่ยง' : tradeDay && mins < 600 ? 'SET ก่อนเปิด' : 'SET ปิดตลาด';
-  $('#mkt').innerHTML = `<i class="${open ? 'on' : ''}"></i>${lbl}<b>${hh}</b>`;
-  $('#mkt').title = 'เวลาไทย · ภาคเช้า 10:00–12:30 · ภาคบ่าย 14:30–16:30';
+  const nyT = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  $('#mkt').innerHTML = `<i class="${open ? 'on' : ''}"></i>${lbl}<b>${hh}</b><b class="ny">NY ${nyT}</b>`;
+  $('#mkt').title = 'เวลาไทย · ภาคเช้า 10:00–12:30 · ภาคบ่าย 14:30–16:30 · NY = เวลานิวยอร์ก';
 }
 // redraw the sidebar for the current route (pins changed, member changed)
 function routeTool() {
@@ -156,3 +161,6 @@ window.addEventListener('pins-change', () => { drawSide(side, routeTool()); draw
 drawWho(); drawMode(); drawMega(); drawFoot(); drawMkt(); setInterval(drawMkt, 30e3);
 lastPath = location.hash.split('?')[0];
 go();
+
+// installable app (PWA): network first, so a new deploy shows at once; the cache is only for offline
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
