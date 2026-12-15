@@ -32,7 +32,7 @@ export function render(el) {
     <div class="sky-bg"></div>
     <div class="hero-in">
       <div>
-        <div class="en-sub">Super Trader Republic · Member Tools</div>
+        <div class="en-sub">Super Trader Republic · Private Members</div>
         <h1 style="margin-top:14px">เทรดอย่างมีแผน<br><em>ด้วยเครื่องมือชุดเดียว<br>กับในห้องเรียน</em></h1>
         <hr class="glow-line">
         <p class="lead">ตลาดโลก หุ้น DR · DW · Block Trade กองทุน และเครื่องคำนวณ ${TOOLS.length} ตัวในที่เดียว ค้นหาอะไรก็ได้ด้วยช่องเดียว</p>
@@ -58,12 +58,12 @@ export function render(el) {
     </div>
 
     <div class="sec">
-      <div class="sec-h"><div><div class="eyebrow">Tool Suite</div><h2>6 หมวดเครื่องมือ</h2><p>จากภาพใหญ่ของตลาด ลงไปถึงหุ้นรายตัว อนุพันธ์ กองทุน และการวางแผนไม้</p></div>
+      <div class="sec-h"><div><div class="eyebrow">The Collection</div><h2>6 หมวดเครื่องมือ</h2><p>จากภาพใหญ่ของตลาด ลงไปถึงหุ้นรายตัว อนุพันธ์ กองทุน และการวางแผนไม้</p></div>
         <a class="btn" href="#/tools">${ic('grid', 16)} เครื่องมือทั้งหมด</a></div>
       <div class="bento">${CATS.map((c, i) => {
         const ts = TOOLS.filter(t => t.cat === c.id), lg = i < 2, show = ts.slice(0, lg ? 8 : 4);
         return `<article class="bx${lg ? ' lg' : ''}">
-          <div class="bx-art"><span class="bx-no">${c.no}</span><span class="bx-ct">${ts.length} TOOLS</span>${ART[c.art] || ''}</div>
+          <div class="bx-art"><span class="bx-no">${c.no}</span><span class="bx-ct">${ts.length} ITEMS</span>${ART[c.art] || ''}</div>
           <div class="bx-b"><h3>${esc(c.name)}</h3><span class="en-sub">${esc(c.en)}</span><p>${esc(c.sub)}</p></div>
           <ul>${show.map(t => `<li><a href="${esc(t.href)}">${ic(t.icon, 16)}<span>${esc(t.name)}</span>${t.member && !m ? `<i class="lk">${ic('lock', 12)}</i>` : ''}</a></li>`).join('')}</ul>
           <div class="bx-f"><span>${ts.length > show.length ? `+${ts.length - show.length} เครื่องมือ` : `${ts.filter(t => !t.member).length} ตัวใช้ได้ทุกคน`}</span><a href="#/tools?cat=${c.id}">เปิดหมวด ›</a></div>

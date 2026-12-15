@@ -9,7 +9,7 @@ const st = { cat: 'all', acc: 'all', q: '' };
 export function render(el) {
   const hq = hashQuery(); if (hq.cat && CATS.some(c => c.id === hq.cat)) st.cat = hq.cat;
   el.innerHTML = `<div class="wrap page">
-    ${pageHead({ eyebrow: 'All Tools', title: 'เครื่องมือทั้งหมด', desc: `${TOOLS.length} เครื่องมือใน 6 หมวด ตั้งแต่สรุปตลาดโลกจนถึงวางแผนเกษียณ เลือกหมวดหรือพิมพ์ค้นหา` })}
+    ${pageHead({ eyebrow: 'Complete Suite', title: 'เครื่องมือทั้งหมด', desc: `${TOOLS.length} เครื่องมือใน 6 หมวด ตั้งแต่สรุปตลาดโลกจนถึงวางแผนเกษียณ เลือกหมวดหรือพิมพ์ค้นหา` })}
     <div class="toolbar">
       <div class="chips" id="cats">${[['all', 'ทั้งหมด'], ...CATS.map(c => [c.id, c.name])].map(([k, t]) =>
         `<button class="chip" data-c="${k}">${esc(t)} <b>${k === 'all' ? TOOLS.length : TOOLS.filter(x => x.cat === k).length}</b></button>`).join('')}</div>

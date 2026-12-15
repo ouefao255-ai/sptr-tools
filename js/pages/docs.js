@@ -5,7 +5,7 @@ import { pageHead, openModal, openLogin } from '../ui.js';
 
 export const title = 'เอกสารและแบบฟอร์ม';
 const D = [
-  ['คู่มือสมาชิก', 'คู่มือเริ่มต้นใช้งาน Supertrader Tools', 'PDF', '2.4 MB', '2026-12-01', false],
+  ['คู่มือสมาชิก', 'คู่มือเริ่มต้นใช้งาน Super Trader Private', 'PDF', '2.4 MB', '2026-12-01', false],
   ['คู่มือสมาชิก', 'วิธีอ่าน Rotation Map และ House View', 'PDF', '1.1 MB', '2026-11-20', false],
   ['คู่มือสมาชิก', 'สรุปคีย์ลัดและฟีเจอร์ทั้งหมด (1 หน้า)', 'PDF', '0.4 MB', '2026-11-20', false],
   ['เอกสารประกอบคอร์ส', 'สไลด์คอร์ส Basic: วางแผนเทรดและบริหารเงิน', 'PDF', '8.6 MB', '2026-11-01', true],

@@ -257,10 +257,10 @@ export const VIDEOS = [
     { id: 'b5', ep: 'EP5', t: 'วางแผนเทรดก่อนเปิดตลาด', m: 26 },
   ] },
   { row: 'วิธีใช้เครื่องมือ', items: [
-    { id: 't1', ep: 'Tools', t: 'คัดกรองหุ้นใน 3 นาที', m: 3 },
-    { id: 't2', ep: 'Tools', t: 'ใช้ Position Size ก่อนส่งคำสั่ง', m: 4 },
-    { id: 't3', ep: 'Tools', t: 'อ่านปฏิทินข่าวและช่วงงดเทรด', m: 5 },
-    { id: 't4', ep: 'Tools', t: 'คำนวณ TFEX และ Block Trade', m: 6 },
+    { id: 't1', ep: 'How-to', t: 'คัดกรองหุ้นใน 3 นาที', m: 3 },
+    { id: 't2', ep: 'How-to', t: 'ใช้ Position Size ก่อนส่งคำสั่ง', m: 4 },
+    { id: 't3', ep: 'How-to', t: 'อ่านปฏิทินข่าวและช่วงงดเทรด', m: 5 },
+    { id: 't4', ep: 'How-to', t: 'คำนวณ TFEX และ Block Trade', m: 6 },
   ] },
   { row: 'Coaching ย้อนหลัง', items: [
     { id: 'c1', ep: 'Coaching', t: 'ทบทวนพอร์ตประจำสัปดาห์', m: 62, day: '8 ธ.ค.' },

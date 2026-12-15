@@ -1,0 +1,115 @@
+/* Super Trader Private — luxe finish + effects. Everything animates transform/opacity only (GPU), pauses off-screen,
+   and is switched off by html.fx-lite (slow devices / Save-Data) and prefers-reduced-motion. */
+
+:root {
+  --foil: linear-gradient(120deg, #f7e3a6 0%, #d9a441 28%, #fff3c9 48%, #c58a26 66%, #f2d488 100%);
+  --champ: #e8c77d; --champ2: #f6e2a8;
+  --frame: linear-gradient(140deg, rgba(246, 226, 168, .55), rgba(217, 164, 65, .12) 30%, rgba(120, 160, 255, .10) 65%, rgba(246, 226, 168, .35));
+}
+[data-theme="light"] { --champ: #a8721c; --champ2: #8a5a10; --frame: linear-gradient(140deg, rgba(180, 120, 30, .45), rgba(180, 120, 30, .08) 35%, rgba(31, 95, 224, .08) 65%, rgba(180, 120, 30, .3)); }
+
+/* ---------- luxe finish ---------- */
+.brand-t b { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .28em; font-style: normal; font-weight: 800; }
+.brand-t { border-left-color: rgba(232, 199, 125, .35); }
+.eyebrow { color: var(--champ) !important; }
+.eyebrow::before { background: var(--foil); height: 1px; width: 30px; }
+.sec-h h2, .day-h h3 { position: relative; }
+.sec-h > div:first-child::after { content: ""; display: block; width: 120px; height: 9px; margin-top: 14px;
+  background: linear-gradient(90deg, rgba(232, 199, 125, .7), transparent) left center / 100% 1px no-repeat,
+    radial-gradient(circle, var(--champ) 0 2.5px, transparent 3px) left center / 9px 9px no-repeat; }
+.sec-h p { margin-top: 6px; }
+.top::after { background: linear-gradient(90deg, transparent, rgba(232, 199, 125, .55) 25%, rgba(120, 160, 255, .45) 70%, transparent); opacity: .8; }
+
+/* gold hairline frames on the signature cards */
+.bx, .sc, .day, .pulse-card, .guide-promo, .cta, .page-h, .gate-card, .cmdk-box { position: relative; }
+.bx::before, .sc::before, .pulse-card::before, .guide-promo::before, .cta::before, .day::after, .gate-card::before, .cmdk-box::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: var(--frame); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .55; transition: opacity .35s;
+}
+.bx:hover::before, .sc:hover::before { opacity: 1; }
+.bx, .sc { border-color: transparent; }
+.cta { background: radial-gradient(700px 260px at 100% 0%, rgba(232, 199, 125, .16), transparent 60%), radial-gradient(600px 300px at 0% 100%, rgba(77, 131, 247, .14), transparent 60%), linear-gradient(160deg, #101b30, #070d18) !important; }
+
+/* headline: foil text with a slow light sweep */
+.hero h1 em { background: linear-gradient(100deg, #f2c46a 0%, #ffd98a 30%, #fff6dc 45%, #ffcf6e 55%, #e89a1e 80%, #f6c45c 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; animation: sweep 7s ease-in-out infinite; }
+@keyframes sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* buttons: a light sheen passes on hover */
+.btn-g, .btn-b, .ph-pin.on { position: relative; }
+.btn-g, .btn-b, .fab, .ph-pin.on { overflow: hidden; isolation: isolate; }
+.btn-g::after, .btn-b::after, .fab::after { content: ""; position: absolute; inset: -2px; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); }
+.btn-g:hover::after, .btn-b:hover::after, .fab:hover::after { transform: translateX(120%); transition: transform .8s var(--ease); }
+.btn-g, .btn-b { transition: transform .2s var(--ease), box-shadow .25s, filter .2s; }
+.btn-g:hover, .btn-b:hover { transform: translateY(-1px); }
+
+/* ---------- hero atmosphere ---------- */
+.hero { isolation: isolate; }
+.aurora { position: absolute; inset: -20% -10% 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; border-radius: 50%; will-change: transform; opacity: .9; }
+.aurora i:nth-child(1) { width: 60vw; height: 60vw; left: 40%; top: -10%; background: radial-gradient(circle, rgba(255, 176, 46, .20), transparent 62%); animation: drift1 22s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 55vw; height: 55vw; left: -10%; top: 10%; background: radial-gradient(circle, rgba(77, 131, 247, .22), transparent 60%); animation: drift2 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 40vw; height: 40vw; left: 55%; top: 35%; background: radial-gradient(circle, rgba(232, 199, 125, .14), transparent 60%); animation: drift3 30s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate3d(-12%, 8%, 0) scale(1.15); } }
+@keyframes drift2 { to { transform: translate3d(14%, -6%, 0) scale(1.1); } }
+@keyframes drift3 { to { transform: translate3d(-18%, -10%, 0) scale(.9); } }
+/* city lights that softly blink on the skyline */
+.lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lights b { position: absolute; width: 3px; height: 3px; border-radius: 1px; background: #ffd27a; box-shadow: 0 0 6px 1px rgba(255, 190, 90, .8); opacity: 0; animation: lamp 5s ease-in-out infinite; }
+@keyframes lamp { 0%, 100% { opacity: 0; } 40%, 60% { opacity: .9; } }
+/* cursor spotlight inside the hero */
+.hero .spot { position: absolute; z-index: -1; left: 0; top: 0; width: 640px; height: 640px; margin: -320px 0 0 -320px; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 200, 110, .10), transparent 60%); opacity: 0; transition: opacity .4s; will-change: transform; }
+.hero:hover .spot { opacity: 1; }
+.paused .aurora i, .paused .lights b, .paused h1 em { animation-play-state: paused; }
+
+/* ---------- card spotlight (follows the pointer, hovered card only) ---------- */
+.fxs { --mx: 50%; --my: 50%; }
+.fxs > .fx-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 196, 100, .09), transparent 55%); }
+.fxs:hover > .fx-glow { opacity: 1; }
+[data-theme="light"] .fxs > .fx-glow { background: radial-gradient(380px circle at var(--mx) var(--my), rgba(217, 140, 20, .08), transparent 55%); }
+
+/* tilt on the bento + shortcut cards (desktop pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); transition: transform .35s var(--ease), border-color .25s, box-shadow .3s; }
+  .tilt:hover { --ty: -4px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); }
+}
+
+/* ---------- scroll reveal ---------- */
+/* uses the independent `translate` property so it never fights the tilt/hover transforms */
+.rv { opacity: 0; translate: 0 18px; transition: opacity .7s var(--ease), translate .7s var(--ease), transform .35s var(--ease), border-color .25s, box-shadow .3s; transition-delay: var(--d, 0s), var(--d, 0s), 0s, 0s, 0s; }
+.rv.on { opacity: 1; translate: none; }
+
+/* number roll-in */
+.roll { display: inline-block; animation: roll .9s var(--ease) both; }
+@keyframes roll { from { opacity: 0; transform: translateY(40%); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ---------- off switches ---------- */
+html.fx-lite .aurora, html.fx-lite .lights, html.fx-lite .hero .spot, html.fx-lite .fx-glow { display: none; }
+html.fx-lite .hero h1 em { animation: none; background-position: 50% 0; }
+html.fx-lite .rv { opacity: 1; translate: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .aurora i, .lights b, .hero h1 em, .roll { animation: none !important; }
+  .rv { opacity: 1; translate: none; transition: none; }
+  .tilt { transform: none !important; }
+}
+
+/* ---------- layout polish ---------- */
+/* roomier, calmer vertical rhythm */
+.hero-in { padding-top: 92px; padding-bottom: 84px; }
+.sec { padding-top: 96px; }
+.sec-h { margin-bottom: 28px; align-items: flex-end; }
+.hero h1 { margin-bottom: 22px; }
+.hero p.lead { max-width: 560px; margin-bottom: 26px; }
+/* bento: keep the item badge clear of the artwork */
+.bx-art svg { -webkit-mask: radial-gradient(140px 60px at calc(100% - 46px) 22px, transparent 35%, #000 100%); mask: radial-gradient(140px 60px at calc(100% - 46px) 22px, transparent 35%, #000 100%); }
+.bx-ct { backdrop-filter: blur(6px); background: rgba(8, 16, 29, .78); }
+.bento { gap: 18px; }
+/* shortcut cards: a little taller, centred content */
+.sc { min-height: 96px; }
+/* timeline stops line up on one baseline */
+.stop h4, .stop b { text-wrap: balance; }
+@media (max-width: 760px) { .hero-in { padding-top: 44px; padding-bottom: 48px; } .sec { padding-top: 64px; } }
+.stop { grid-template-rows: auto auto 1fr auto; } .stop .go { align-self: end; padding-top: 6px; }

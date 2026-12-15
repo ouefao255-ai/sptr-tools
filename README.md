@@ -1,4 +1,4 @@
-# Supertrader Tools (Mockup)
+# Super Trader Private (Mockup)
 
 เว็ปรวมเครื่องมือเทรดสำหรับสมาชิก Super Trader Republic ทำเป็น Mockup ให้บอสดูก่อนทำของจริง
 HTML/CSS/JS ล้วน ไม่มี build ไม่ใช้ library ภายนอก
@@ -13,7 +13,10 @@ python tools/serve.py 5200
 ## หน้าในเว็ป
 
 ธีม SPTX "Midnight Terminal": น้ำเงินกรมท่า + เส้นขอบฟ้าเมืองกลางคืน + ตัวอักษรโครเมียมน้ำเงิน/ทอง (ใช้โลโก้ Super Trader Republic ไม่ใช้โลโก้ SPTX)
-ฟอนต์ IBM Plex Sans Thai + Inter (ตัวเลข) + IBM Plex Mono (ป้ายกำกับ) จาก Google Fonts · สไตล์หลักอยู่ใน `css/luxe.css` (โหลดหลังสุด)
+ฟอนต์ IBM Plex Sans Thai + Inter (ตัวเลข) + IBM Plex Mono (ป้ายกำกับ) จาก Google Fonts · สไตล์หลักอยู่ใน `css/luxe.css`
+
+งานหรู + เอฟเฟกต์ (`css/fx.css` + `js/fx.js`): ตัวอักษรทองฟอยล์, กรอบเส้นทองบาง, แสงออโรร่าและไฟเมืองกะพริบใน hero, แสงตามเมาส์บนการ์ด, การ์ดเอียงตามเมาส์, ค่อยๆ โผล่ตอนเลื่อน, ตัวเลขเลื่อนเข้า
+ไม่ให้แลค: ขยับแค่ transform/opacity, หยุด hero เมื่อเลื่อนพ้นจอ, mousemove ผ่าน requestAnimationFrame และปิดเอฟเฟกต์อัตโนมัติ (`html.fx-lite`) เมื่อเครื่องช้า (CPU ≤2 คอร์ / RAM ≤2GB), เปิด Save-Data หรือตั้งลดการเคลื่อนไหว
 
 ใช้งานง่าย:
 - **ค้นหาทุกอย่าง `Ctrl K` หรือ `/`** เครื่องมือ หุ้น กองทุน บทความ และคำสั่ง (สลับธีม, ตัวอักษรใหญ่) พิมพ์ไทยได้ เช่น ภาษี ปันผล ทอง (`js/shell.js`)

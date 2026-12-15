@@ -4,6 +4,7 @@ import { ic } from './icons.js';
 import { openLogin, openAccount, gateCard } from './ui.js';
 import { CATS, TOOLS, SET_HOLIDAYS } from './data.js';
 import { drawSide, bindSide, toolFor, decorateHeader, recent } from './shell.js';
+import { fxPage, rollNumbers } from './fx.js';
 import { installSky } from './sky.js';
 import * as hub from './pages/hub.js';
 import * as tools from './pages/tools.js';
@@ -123,7 +124,7 @@ function go() {
   const page = ROUTES[name] || hub, args = ROUTES[name] ? parts.slice(1) : [];
   const need = typeof page.member === 'function' ? page.member(args) : !!page.member;
   main.innerHTML = '';
-  document.title = (page.title ? (typeof page.title === 'function' ? page.title(args) : page.title) + ' · ' : '') + 'Supertrader Tools';
+  document.title = (page.title ? (typeof page.title === 'function' ? page.title(args) : page.title) + ' · ' : '') + 'Super Trader Private';
   if (need && !member.get()) {
     const g = document.createElement('div'); g.className = 'gate';
     g.innerHTML = '<div class="gate-bg" aria-hidden="true" inert></div>' + gateCard(typeof page.lockName === 'function' ? page.lockName(args) : page.lockName || 'เครื่องมือนี้');
@@ -139,6 +140,7 @@ function go() {
   document.body.classList.toggle('app', !!(ROUTES[name] && name));
   if (tool) { decorateHeader(main, tool); recent.push(tool.id); }
   drawSide(side, tool); drawMode(); setDrawer(false);
+  fxPage(main); if (!name) rollNumbers(main);
   $('#fab').classList.toggle('hide', name === 'ai' || name === 'game');
 }
 
