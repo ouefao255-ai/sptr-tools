@@ -5,6 +5,7 @@ import { levels, macd } from '../ta.js';
 import { candleChart } from '../chart.js';
 import { logo, copyToAI } from '../ui.js';
 import { ic } from '../icons.js';
+import { watch } from '../watch.js';
 import { trendBadge } from './screener.js';
 
 export const member = true;
@@ -35,6 +36,8 @@ export function render(el, args, opt = {}) {
       ${logo(s, 58)}
       <div><h1>${esc(s.sym)} <span class="bdg bdg-d">${s.mk === 'TH' ? 'SET' : 'US'}</span></h1><div class="sub">${esc(s.nameEn)} · ${esc(s.sector)}</div></div>
       <div class="px"><b>${cur}${nf(s.last, dg)}</b><span class="${tone(s.chg)}">${s.last - s.prior >= 0 ? '+' : '−'}${nf(Math.abs(s.last - s.prior), dg)} (${pct(s.chg)})</span></div>
+      <div class="st-act"><button class="chip ${watch.has(s.sym) ? 'on' : ''}" id="stWatch" type="button" aria-pressed="${watch.has(s.sym)}">${ic('star', 14)} <span>${watch.has(s.sym) ? 'ติดตามอยู่' : 'ติดตาม'}</span></button>
+        ${s.mk === 'TH' ? `<a class="chip" href="#/paper?sym=${s.sym}">${ic('coin', 14)} เทรดจำลอง</a>` : ''}</div>
     </div>
     <div class="side">
       <div class="stack">
@@ -92,6 +95,8 @@ export function render(el, args, opt = {}) {
 
   const cv = $('#cv', el);
   const chart = candleChart(cv, { get bars() { return bars.slice(-view.n); }, allCloses: bars.map(b => b.c), levels: lv, show: view, digits: dg });
+  $('#stWatch', el)?.addEventListener('click', e => { const on = watch.toggle(s.sym), b = e.currentTarget;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'ติดตามอยู่' : 'ติดตาม'; });
   $('#stAI', el)?.addEventListener('click', () => copyToAI([`ช่วยตรวจแผนเทรดหุ้น ${s.sym} (${s.nameEn}) ให้หน่อย (ตัวเลขเป็นข้อมูลตัวอย่างจาก Super Trader Private)`,
     `ราคา ${nf(entry)} (${pct(s.chg)}) · แนวรับ ${lv.sup.slice(0, 3).map(l => nf(l.p)).join(', ') || '–'} · แนวต้าน ${lv.res.slice(0, 3).map(l => nf(l.p)).join(', ') || '–'}`,
     `RSI 14 = ${nf(t.rsi, 0)} · เทรนด์ ${t.trend === 'up' ? 'ขาขึ้น' : t.trend === 'dn' ? 'ขาลง' : 'ไซด์เวย์'} (SMA20 ${nf(t.sma20)}, SMA50 ${nf(t.sma50)})`,

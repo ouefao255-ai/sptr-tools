@@ -28,13 +28,19 @@ import * as fortune from './pages/fortune.js';
 import * as docs from './pages/docs.js';
 import * as desk from './pages/desk.js';
 import * as journal from './pages/journal.js';
+import * as watchPage from './pages/watch.js';
+import * as paper from './pages/paper.js';
+import * as academy from './pages/academy.js';
+import * as me from './pages/me.js';
 import { installBell } from './alerts.js';
+import './paper.js';   // waiting practice orders fill on every page
 
-const ROUTES = { '': hub, tools, market: markethub, calendar, stocks, stock, calc, ai, learn, join, macro, research, dr, dw, blocktrade, funds, portfolio, game, fortune, docs, desk, journal };
+const ROUTES = { '': hub, tools, market: markethub, calendar, stocks, stock, calc, ai, learn, join, macro, research, dr, dw, blocktrade, funds, portfolio, game, fortune, docs, desk, journal, watch: watchPage, paper, academy, me };
 const ALIAS = { screener: ['stocks', 'screener'], about: ['join'] };
-const NAV = [['home', 'หน้าแรก', '#/'], ['tools', 'เครื่องมือทั้งหมด', null], ['calendar', 'ปฏิทินข่าว', '#/calendar'], ['guide', 'คู่มือ', '#/learn'], ['about', 'เกี่ยวกับ', '#/join']];
-const navKey = (name, args) => name === '' ? 'home' : name === 'calendar' ? 'calendar' : name === 'docs' ? 'docs' : name === 'join' ? 'about'
-  : name === 'learn' ? (args[0] === 'videos' ? 'videos' : 'guide') : 'tools';
+const NAV = [['home', 'หน้าแรก', '#/'], ['me', 'ของฉัน', '#/me'], ['tools', 'เครื่องมือทั้งหมด', null], ['calendar', 'ปฏิทินข่าว', '#/calendar'], ['academy', 'เรียนรู้', '#/academy'], ['about', 'เกี่ยวกับ', '#/join']];
+const navKey = (name, args) => name === '' ? 'home' : name === 'me' ? 'me' : name === 'calendar' ? 'calendar' : name === 'docs' ? 'docs' : name === 'join' ? 'about'
+  : name === 'academy' ? 'academy' : name === 'learn' ? (args[0] === 'videos' ? 'videos' : 'guide') : 'tools';
+me.markVisit();
 
 const main = $('#main'), nav = $('#nav'), mega = $('#mega'), side = $('#side'), scrim = $('#scrim');
 const narrow = () => matchMedia('(max-width: 1180px)').matches;

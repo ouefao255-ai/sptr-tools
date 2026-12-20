@@ -28,6 +28,7 @@ export const TOOLS = [
   T('macro', 'market', 'Macro Dashboard', 'Macro · Valuation · Earnings', '#/macro', true, 'globe', 'ดอกเบี้ย เงินเฟ้อ GDP, Forward P/E เทียบค่าเฉลี่ย และทิศทางกำไร'),
   T('research', 'market', 'บทวิเคราะห์', 'Research', '#/research', false, 'doc', 'บทความกลยุทธ์ เทคนิค และบริหารเงินจากทีม Supertrader'),
 
+  T('watch', 'stock', 'หุ้นที่ติดตาม', 'Watchlist', '#/watch', false, 'star', 'รายการของคุณ ราคาขยับสด ดูว่าอยู่ตรงไหนของกรอบวันนี้ แล้วกดไปกราฟ ห้องเทรด หรือแจ้งเตือนได้ทันที', 'ใหม่'),
   T('stocks', 'stock', 'ภาพรวมหุ้น', 'Stock Overview', '#/stocks', false, 'candle', 'Movers, Board รายกลุ่ม และ Explorer เทียบ P/E กับปันผล'),
   T('newsradar', 'stock', 'News Radar', 'ข่าวรายหุ้น', '#/stocks/news', true, 'radar', 'ข่าวล่าสุดจับคู่กับหุ้น พร้อมโทนบวก/ลบ และหุ้นที่ถูกพูดถึงมาก'),
   T('picks', 'stock', 'Top Picks สัญญาณเด่น', 'Signal Picks', '#/stocks/picks', true, 'target', '5 สัญญาณ: Breakout, ย่อในขาขึ้น, กลับตัว, Golden Cross, วอลุ่มพุ่ง'),
@@ -51,11 +52,13 @@ export const TOOLS = [
 
   T('desk', 'calc', 'ห้องเทรดวันนี้', 'Trading Desk', '#/desk', false, 'gauge', 'กรอบราคาคาดหมาย ±1SD ระดับสำคัญ ช่วงข่าวแรง และเช็กลิสต์ก่อนเข้าไม้ ในจอเดียว', 'ใหม่'),
   T('journal', 'calc', 'บันทึกเทรด', 'Trade Journal', '#/journal', false, 'journal', 'จดทุกไม้ ดู Win rate, R เฉลี่ย, Expectancy และวินัยตามเช็กลิสต์', 'ใหม่'),
+  T('paper', 'calc', 'พอร์ตจำลอง', 'Paper Trade', '#/paper', false, 'coin', 'ฝึกเทรดด้วยเงินสมมติ 1 ล้านบาท ราคาขยับสด คิดค่าคอมจริง ตั้งคำสั่งรอราคาได้', 'ใหม่'),
   T('size', 'calc', 'Position Size หุ้น', 'Position Sizing', '#/calc/size', false, 'scale', 'ซื้อได้กี่หุ้นถึงเสี่ยงไม่เกินที่ตั้งไว้ ปัดตามกระดาน 100 หุ้น'),
   T('pl', 'calc', 'กำไรขาดทุน + ค่าคอม', 'P/L & Fees', '#/calc/pl', false, 'receipt', 'กำไรสุทธิหลังค่าธรรมเนียมและ VAT พร้อมราคาที่เท่าทุน'),
   T('dca', 'calc', 'DCA & ดอกเบี้ยทบต้น', 'Compound Planner', '#/calc/dca', false, 'grow', 'ลงทุนเดือนละเท่าไร นานแค่ไหน ถึงเป้าหมาย'),
   T('gold', 'calc', 'แปลงราคาทองคำ', 'Gold Converter', '#/calc/gold', true, 'gold', 'Spot (USD/oz) ↔ ทองคำแท่ง 96.5% ต่อบาททองคำ'),
 
+  T('academy', 'learn', 'เส้นทางเรียนรู้', 'Academy', '#/academy', false, 'target', '6 บทจากพื้นฐานถึงวางแผนพอร์ต พร้อมแบบทดสอบ เหรียญ และลิงก์ไปลองเครื่องมือจริง', 'ใหม่'),
   T('ai', 'learn', 'Ask AI', 'ผู้ช่วยเทรด', '#/ai', true, 'spark', 'ถามเรื่องเครื่องมือ ข่าวสัปดาห์นี้ หุ้นในรายการ และหลักการวางแผนเทรด'),
   T('guide', 'learn', 'คู่มือการใช้งาน', 'User Guide', '#/learn', false, 'book', 'วิธีใช้ทุกเครื่องมือทีละขั้น พร้อมวิธีอ่านผล'),
   T('videos', 'learn', 'วิดีโอสอน', 'Video Lessons', '#/learn/videos', true, 'play', 'คลิปสอนพื้นฐาน วิธีใช้เครื่องมือ และ Coaching ย้อนหลัง'),

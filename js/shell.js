@@ -40,6 +40,7 @@ export function drawSide(el, curTool) {
     <button class="sn-search" type="button" data-cmdk>${ic('search', 17)}<span>ค้นหาเครื่องมือ หุ้น กองทุน</span><kbd>Ctrl K</kbd></button>
     <nav class="sn-body" aria-label="เมนูเครื่องมือ">
       <a class="sn-a top${!curTool && location.hash.replace(/^#\/?/, '') === '' ? ' on' : ''}" href="#/">${ic('home', 17)}<span>หน้าแรก</span></a>
+      <a class="sn-a top${location.hash.startsWith('#/me') ? ' on' : ''}" href="#/me">${ic('user', 17)}<span>พื้นที่ของฉัน</span></a>
       <a class="sn-a top${location.hash.startsWith('#/tools') ? ' on' : ''}" href="#/tools">${ic('grid', 17)}<span>เครื่องมือทั้งหมด</span><b class="ct">${TOOLS.length}</b></a>
       ${pinned.length ? `<div class="sn-sec"><h5>${ic('pin', 12)} ปักหมุด</h5>${pinned.map(t => link(t)).join('')}</div>` : ''}
       ${CATS.map(c => {
@@ -84,7 +85,8 @@ document.addEventListener('click', e => {
 const KW = { taxfund: 'ภาษี ลดหย่อน rmf thaiesg', wealthplan: 'เกษียณ เป้าหมาย retire', dividend: 'ปันผล xd', gold: 'ทอง xau', calendar: 'ข่าว nfp cpi fomc fed',
   brief: 'ข่าว สรุป เช้า เย็น', xray: 'พอร์ต portfolio ความเสี่ยง', chart: 'กราฟ แนวรับ แนวต้าน', size: 'กี่หุ้น ขนาดไม้ position', tfex: 's50 ฟิวเจอร์ส futures', dca: 'ออม ทบต้น รายเดือน', rotation: 'กลุ่ม sector rrg', dr: 'หุ้นต่างประเทศ nvda apple',
   dw: 'warrant วอแรนต์', block: 'ssf block บล็อกเทรด', screener: 'คัด กรอง หุ้น', game: 'เกม', fortune: 'ดวง ไพ่',
-  desk: 'กรอบราคา sd ระดับ เช็กลิสต์ ข่าวแรง desk', journal: 'บันทึก จด สถิติ win rate journal', };
+  desk: 'กรอบราคา sd ระดับ เช็กลิสต์ ข่าวแรง desk', journal: 'บันทึก จด สถิติ win rate journal',
+  watch: 'ติดตาม watchlist รายการโปรด', paper: 'จำลอง ฝึก paper demo พอร์ตทดลอง', academy: 'เรียน คอร์ส บทเรียน แบบทดสอบ quiz' };
 const norm = s => String(s).toLowerCase();
 let pal = null, items = [], act = 0;
 

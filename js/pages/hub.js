@@ -24,7 +24,7 @@ const DAY = [
 export function render(el) {
   const m = member.get();
   const pulse = INDICES.filter(i => ['SET', 'SPX', 'XAU', 'USDTHB'].includes(i.id));
-  const quick = ['desk', 'brief', 'screener', 'calendar', 'journal', 'funds'].map(toolById).filter(Boolean);
+  const quick = ['desk', 'paper', 'watch', 'brief', 'academy', 'journal'].map(toolById).filter(Boolean);
   const tick = assets().map(a => `<a href="#/market/performance"><b>${esc(a.id)}</b><span>${nf(a.last, a.d)}</span><span class="${tone(a.chg)}">${pct(a.chg)}</span></a>`).join('');
 
   el.innerHTML = `
